@@ -620,9 +620,9 @@ async function initSupabase() {
         await loadScript("supabase-config.js");
 
         if (window.supabaseClient) {
-            // Consulta con timeout estricto de 2.5 segundos para no congelar la web si Supabase está pausado
+            // Consulta con timeout de 6 segundos para no congelar la web si Supabase está pausado
             const queryPromise = window.supabaseClient.from("products").select("*");
-            const timeoutPromise = new Promise((_, reject) => setTimeout(() => reject(new Error("Supabase timeout")), 2500));
+            const timeoutPromise = new Promise((_, reject) => setTimeout(() => reject(new Error("Supabase timeout")), 6000));
             const { data, error } = await Promise.race([queryPromise, timeoutPromise]);
             if (error) throw error;
 
@@ -674,6 +674,61 @@ async function initSupabase() {
     return false;
 }
 
+function escapeHtmlSafe(str) {
+    return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+}
+
+function buildStyledSectionTitleHtml(section) {
+    const rawTitle = (section.title || "").trim();
+    const ts = (section.content && typeof section.content === "object" && section.content.title_style)
+        ? section.content.title_style
+        : {};
+    const defaultShow = section.type !== "banner";
+    const showTitle = ts.showTitle !== undefined ? !!ts.showTitle : defaultShow;
+
+    if (!showTitle || !rawTitle) return "";
+
+    const allowedPresets = ["classic", "ribbon", "gradient", "shimmer", "neon", "decorated", "outline", "float"];
+    const allowedFonts = ["montserrat", "playfair", "dancing", "tinos"];
+    const allowedSizes = ["sm", "md", "lg", "xl"];
+
+    const preset = allowedPresets.includes(ts.preset) ? ts.preset : "classic";
+    const font = allowedFonts.includes(ts.font) ? ts.font : "montserrat";
+    const size = allowedSizes.includes(ts.size) ? ts.size : "md";
+    const color = /^#[0-9a-fA-F]{3,8}$/.test(ts.color || "") ? ts.color : "#4648bb";
+    const accentColor = /^#[0-9a-fA-F]{3,8}$/.test(ts.accentColor || "") ? ts.accentColor : "#84BAF8";
+    const uppercaseCls = ts.uppercase ? "st-uppercase" : "";
+
+    const iconMap = {
+        none: "",
+        sparkles: "✨",
+        diamond: "💎",
+        fire: "🔥",
+        heart: "💖",
+        star: "⭐",
+        ribbon: "🎀",
+        new: "🆕"
+    };
+    const iconChar = iconMap[ts.icon] || "";
+    const iconLeft = iconChar ? `<span class="st-icon" aria-hidden="true">${iconChar}</span>` : "";
+    const iconRight = (iconChar && (preset === "ribbon" || preset === "decorated" || preset === "shimmer"))
+        ? `<span class="st-icon" aria-hidden="true">${iconChar}</span>`
+        : "";
+
+    const wrapCls = preset === "decorated" ? "homepage-section-title-wrap st-wrap-decorated" : "homepage-section-title-wrap";
+    return `
+        <div class="${wrapCls}" style="--st-wrap-color: ${color}; --st-wrap-accent: ${accentColor};">
+            <h2 class="homepage-section-title st-preset-${preset} st-font-${font} st-size-${size} ${uppercaseCls}" style="--st-color: ${color}; --st-accent: ${accentColor};">
+                ${iconLeft}<span class="st-text">${escapeHtmlSafe(rawTitle)}</span>${iconRight}
+            </h2>
+        </div>
+    `;
+}
+
 async function renderHomepageDynamic() {
     if (!window.supabaseClient) return;
 
@@ -682,7 +737,7 @@ async function renderHomepageDynamic() {
             .from("homepage_sections")
             .select("*")
             .order("position", { ascending: true });
-        const timeoutPromise = new Promise((_, reject) => setTimeout(() => reject(new Error("Sections timeout")), 2500));
+        const timeoutPromise = new Promise((_, reject) => setTimeout(() => reject(new Error("Sections timeout")), 6000));
         const { data: sections, error } = await Promise.race([queryPromise, timeoutPromise]);
 
         if (error) throw error;
@@ -695,47 +750,62 @@ async function renderHomepageDynamic() {
 
             sections.forEach(section => {
                 if (section.type === "slider") {
+                    const validIds = Array.isArray(section.product_ids)
+                        ? section.product_ids.filter(pid => !!PRODUCTS[pid])
+                        : [];
+                    if (validIds.length === 0) return;
+
                     const sec = document.createElement("section");
                     sec.className = "product-slider-section";
                     sec.innerHTML = `
-                        <h2>${section.title || "Destacados"}</h2>
+                        ${buildStyledSectionTitleHtml(section)}
                         <div class="product-slider-container">
                             <button class="product-slider-btn prev">&#10094;</button>
-                            <div class="product-slider-track" id="${section.id}">
-                                ${section.product_ids ? section.product_ids.filter(pid => !!PRODUCTS[pid]).map(pid => `<div class="product-card" data-id="${pid}"></div>`).join("") : ""}
+                            <div class="product-slider-track" id="${escapeHtmlSafe(section.id)}">
+                                ${validIds.map(pid => `<div class="product-card" data-id="${escapeHtmlSafe(pid)}"></div>`).join("")}
                             </div>
                             <button class="product-slider-btn next">&#10095;</button>
                         </div>
                     `;
                     mainEl.appendChild(sec);
                 } else if (section.type === "grid") {
-                    if (section.title) {
-                        const h2 = document.createElement("h2");
-                        h2.style.marginTop = "40px";
-                        h2.style.marginBottom = "20px";
-                        h2.style.color = "var(--color-border)";
-                        h2.style.textAlign = "center";
-                        h2.textContent = section.title;
-                        mainEl.appendChild(h2);
+                    const validIds = Array.isArray(section.product_ids)
+                        ? section.product_ids.filter(pid => !!PRODUCTS[pid])
+                        : [];
+                    if (validIds.length === 0) return;
+
+                    const titleHtml = buildStyledSectionTitleHtml(section);
+                    if (titleHtml) {
+                        const titleWrap = document.createElement("div");
+                        titleWrap.style.width = "100%";
+                        titleWrap.innerHTML = titleHtml;
+                        mainEl.appendChild(titleWrap.firstElementChild);
                     }
                     const grid = document.createElement("div");
                     grid.className = "product-grid";
-                    grid.innerHTML = section.product_ids ? section.product_ids.filter(pid => !!PRODUCTS[pid]).map(pid => `<div class="product-card" data-id="${pid}"></div>`).join("") : "";
+                    grid.innerHTML = validIds.map(pid => `<div class="product-card" data-id="${escapeHtmlSafe(pid)}"></div>`).join("");
                     mainEl.appendChild(grid);
-                } else if (section.type === "banner" && section.content) {
+                } else if (section.type === "banner" && section.content && section.content.image_url) {
+                    const titleHtml = buildStyledSectionTitleHtml(section);
+                    if (titleHtml) {
+                        const titleWrap = document.createElement("div");
+                        titleWrap.style.width = "100%";
+                        titleWrap.innerHTML = titleHtml;
+                        mainEl.appendChild(titleWrap.firstElementChild);
+                    }
                     const banner = document.createElement("div");
                     banner.className = "homepage-banner-section";
                     banner.style.width = "100%";
                     banner.style.maxWidth = "1200px";
-                    banner.style.margin = "30px auto";
+                    banner.style.margin = "20px auto 30px";
                     banner.style.borderRadius = "15px";
                     banner.style.overflow = "hidden";
                     banner.style.border = "2px solid #6f74ff30";
                     banner.style.boxShadow = "0 8px 20px rgba(70,72,187,0.08)";
                     
-                    let bannerHtml = `<img src="${section.content.image_url}" style="width: 100%; height: auto; max-height: 280px; object-fit: cover; display: block;">`;
+                    let bannerHtml = `<img src="${escapeHtmlSafe(section.content.image_url)}" style="width: 100%; height: auto; max-height: 280px; object-fit: cover; display: block;">`;
                     if (section.content.link_url) {
-                        bannerHtml = `<a href="${section.content.link_url}">${bannerHtml}</a>`;
+                        bannerHtml = `<a href="${escapeHtmlSafe(section.content.link_url)}">${bannerHtml}</a>`;
                     }
                     banner.innerHTML = bannerHtml;
                     mainEl.appendChild(banner);
@@ -1057,7 +1127,13 @@ toast.remove();
 
 
 
+let __homepageSliderResizeCallbacks = [];
+window.addEventListener("resize", () => {
+    __homepageSliderResizeCallbacks.forEach(fn => { try { fn(); } catch (_) {} });
+});
+
 function initHomepageSliders() {
+    __homepageSliderResizeCallbacks = [];
     document.querySelectorAll(".product-slider-container").forEach(container => {
         const track = container.querySelector(".product-slider-track");
         const next = container.querySelector(".next");
@@ -1101,6 +1177,6 @@ function initHomepageSliders() {
         track.onscroll = updateFade;
 
         // también cuando cambie tamaño (importante en responsive)
-        window.onresize = updateFade;
+        __homepageSliderResizeCallbacks.push(updateFade);
     });
 }

@@ -1454,3 +1454,205 @@ background:rgba(86, 125, 170, .45)
         font-size: 0.8rem;
     }
 }
+
+/* ==================================================
+   ESTILOS Y EFECTOS PARA TÍTULOS DE SECCIONES PORTADA
+   ================================================== */
+.homepage-section-title-wrap {
+    width: 100%;
+    max-width: 1200px;
+    margin: 28px auto 16px;
+    padding: 0 12px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    box-sizing: border-box;
+}
+
+.product-slider-section > .homepage-section-title-wrap {
+    margin-top: 10px;
+    margin-bottom: 14px;
+}
+
+.homepage-section-title {
+    --st-color: #4648bb;
+    --st-accent: #84BAF8;
+    margin: 0;
+    line-height: 1.25;
+    font-weight: 800;
+    color: var(--st-color);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    max-width: 100%;
+    flex-wrap: wrap;
+    position: relative;
+    transition: transform 0.25s ease;
+}
+
+/* Tamaños */
+.homepage-section-title.st-size-sm { font-size: 1.35rem; }
+.homepage-section-title.st-size-md { font-size: 1.75rem; }
+.homepage-section-title.st-size-lg { font-size: 2.25rem; }
+.homepage-section-title.st-size-xl { font-size: 2.75rem; }
+
+/* Fuentes */
+.homepage-section-title.st-font-montserrat { font-family: "Montserrat", sans-serif; }
+.homepage-section-title.st-font-playfair { font-family: "Playfair Display", serif; font-weight: 700; }
+.homepage-section-title.st-font-dancing { font-family: "Dancing Script", cursive; font-weight: 700; letter-spacing: 0.5px; }
+.homepage-section-title.st-font-tinos { font-family: "Tinos", serif; font-weight: 700; }
+
+/* Mayúsculas */
+.homepage-section-title.st-uppercase {
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+}
+
+.homepage-section-title .st-icon {
+    font-style: normal;
+    line-height: 1;
+    display: inline-block;
+    -webkit-text-fill-color: initial;
+}
+
+/* 1. Clásico */
+.homepage-section-title.st-preset-classic {
+    color: var(--st-color);
+}
+
+/* 2. Etiqueta / Píldora Elegante */
+.homepage-section-title.st-preset-ribbon {
+    background: linear-gradient(135deg, var(--st-color), var(--st-accent));
+    color: #ffffff;
+    padding: 10px 28px;
+    border-radius: 999px;
+    box-shadow: 0 8px 22px color-mix(in srgb, var(--st-color) 32%, transparent);
+    border: 2px solid rgba(255, 255, 255, 0.55);
+}
+
+/* 3. Degradado Brillante */
+.homepage-section-title.st-preset-gradient .st-text {
+    background: linear-gradient(90deg, var(--st-color) 0%, var(--st-accent) 55%, var(--st-color) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 2px 6px rgba(70, 72, 187, 0.16));
+}
+
+/* 4. Destello Animado (Shimmer) */
+@keyframes musamiTitleShimmer {
+    0% { background-position: 0% 50%; }
+    100% { background-position: 220% 50%; }
+}
+
+.homepage-section-title.st-preset-shimmer .st-text {
+    background: linear-gradient(
+        110deg,
+        var(--st-color) 0%,
+        var(--st-color) 35%,
+        #ffffff 48%,
+        var(--st-accent) 56%,
+        var(--st-color) 75%,
+        var(--st-color) 100%
+    );
+    background-size: 220% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: musamiTitleShimmer 3.2s linear infinite;
+    filter: drop-shadow(0 2px 6px rgba(70, 72, 187, 0.22));
+}
+
+/* 5. Resplandor Glow / Neón Suave */
+@keyframes musamiTitleGlowPulse {
+    0%, 100% {
+        text-shadow:
+            0 0 8px color-mix(in srgb, var(--st-accent) 65%, transparent),
+            0 0 18px color-mix(in srgb, var(--st-color) 45%, transparent);
+    }
+    50% {
+        text-shadow:
+            0 0 12px color-mix(in srgb, var(--st-accent) 95%, transparent),
+            0 0 28px color-mix(in srgb, var(--st-color) 70%, transparent);
+    }
+}
+
+.homepage-section-title.st-preset-neon {
+    color: var(--st-color);
+    animation: musamiTitleGlowPulse 2.6s ease-in-out infinite;
+}
+
+/* 6. Líneas Boutique Decoradas */
+.homepage-section-title-wrap.st-wrap-decorated {
+    gap: 14px;
+}
+
+.homepage-section-title-wrap.st-wrap-decorated::before,
+.homepage-section-title-wrap.st-wrap-decorated::after {
+    content: "";
+    flex: 1;
+    max-width: 180px;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--st-wrap-color, #4648bb), var(--st-wrap-accent, #84BAF8));
+    border-radius: 2px;
+}
+
+.homepage-section-title-wrap.st-wrap-decorated::after {
+    background: linear-gradient(270deg, transparent, var(--st-wrap-color, #4648bb), var(--st-wrap-accent, #84BAF8));
+}
+
+.homepage-section-title.st-preset-decorated {
+    padding: 4px 12px;
+    color: var(--st-color);
+}
+
+.homepage-section-title.st-preset-decorated::before,
+.homepage-section-title.st-preset-decorated::after {
+    content: "✦";
+    font-size: 0.72em;
+    color: var(--st-accent);
+    opacity: 0.9;
+}
+
+/* 7. Relieve / Contorno Pop */
+.homepage-section-title.st-preset-outline {
+    color: #ffffff;
+    -webkit-text-stroke: 1.5px var(--st-color);
+    text-shadow:
+        3px 3px 0 var(--st-accent),
+        5px 5px 12px rgba(70, 72, 187, 0.22);
+    padding: 4px 10px;
+}
+
+/* 8. Flotante Suave + Subrayado Degradado */
+@keyframes musamiTitleFloat {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-5px); }
+}
+
+.homepage-section-title.st-preset-float {
+    color: var(--st-color);
+    padding-bottom: 10px;
+    animation: musamiTitleFloat 3.2s ease-in-out infinite;
+}
+
+.homepage-section-title.st-preset-float::after {
+    content: "";
+    position: absolute;
+    left: 10%;
+    right: 10%;
+    bottom: 0;
+    height: 4px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, transparent, var(--st-color), var(--st-accent), transparent);
+}
+
+@media (max-width: 768px) {
+    .homepage-section-title.st-size-sm { font-size: 1.15rem; }
+    .homepage-section-title.st-size-md { font-size: 1.4rem; }
+    .homepage-section-title.st-size-lg { font-size: 1.75rem; }
+    .homepage-section-title.st-size-xl { font-size: 2.05rem; }
+    .homepage-section-title.st-preset-ribbon { padding: 8px 20px; }
+}

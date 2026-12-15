@@ -9,7 +9,7 @@
     <!-- Fuentes y Estilos (incluye 3 fuentes para el editor de imágenes) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Montserrat:wght@400;600;700;800&family=Playfair+Display:ital,wght@0,700;1,700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Montserrat:wght@400;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,700&family=Tinos:wght@400;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     
     <!-- Supabase JS Client -->
@@ -1224,28 +1224,54 @@
         }
 
         /* Elementos del Gestor de Diseño (Secciones) */
+        .sections-list {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
         .section-card {
             background: var(--color-card-bg);
             border: 2px solid var(--color-border);
             border-radius: 15px;
-            padding: 18px 15px;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+            padding: 18px 16px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.06);
             display: flex;
             flex-direction: column;
             gap: 12px;
             position: relative;
         }
 
+        .section-card.is-dirty {
+            border-color: #f39c12;
+            box-shadow: 0 4px 16px rgba(243, 156, 18, 0.22);
+        }
+
+        .section-unsaved-badge {
+            background: #fef5e7;
+            color: #d35400;
+            border: 1px solid #f8c471;
+            font-size: 0.7rem;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 999px;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
         .section-card-header {
             display: flex;
             justify-content: space-between;
             align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
             border-bottom: 1px solid #eee;
-            padding-bottom: 8px;
+            padding-bottom: 10px;
         }
 
         .section-card-header h3 {
-            margin: 0;
+            margin: 4px 0 0;
             font-size: 1.05rem;
             color: var(--color-border);
             font-weight: 700;
@@ -1256,7 +1282,7 @@
             font-weight: 700;
             background: #eee;
             color: #666;
-            padding: 4px 8px;
+            padding: 3px 8px;
             border-radius: 5px;
             text-transform: uppercase;
         }
@@ -1274,8 +1300,8 @@
             background: #f1f2f6;
             border: 1px solid #ddd;
             color: #333;
-            width: 28px;
-            height: 28px;
+            width: 30px;
+            height: 30px;
             border-radius: 6px;
             display: flex;
             align-items: center;
@@ -1284,28 +1310,299 @@
             cursor: pointer;
         }
 
-        .order-btn:active {
+        .order-btn:disabled {
+            opacity: 0.35;
+            cursor: default;
+        }
+
+        .order-btn:active:not(:disabled) {
             background: #e1e2e6;
         }
 
         .section-delete-btn {
-            background: transparent;
+            background: #fee;
             color: var(--color-danger);
-            border: none;
+            border: 1px solid #fcc;
+            border-radius: 6px;
             cursor: pointer;
-            font-size: 0.9rem;
-            padding: 5px;
+            font-size: 0.85rem;
+            padding: 6px 9px;
+        }
+
+        .section-delete-btn:hover {
+            background: var(--color-danger);
+            color: white;
+        }
+
+        /* Caja de estilo y vista previa del título de sección */
+        .section-title-preview-stage {
+            background: linear-gradient(180deg, #ffffff 0%, #f1f6ff 100%);
+            border: 1px dashed #b8baff;
+            border-radius: 12px;
+            padding: 14px 12px;
+            min-height: 58px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .section-title-preview-stage .homepage-section-title-wrap {
+            margin: 0;
+            padding: 0;
+        }
+
+        .section-style-toggle-btn {
+            background: #eef0ff;
+            color: var(--color-border);
+            border: 1px solid #c5c8ff;
+            border-radius: 8px;
+            padding: 7px 12px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            align-self: flex-start;
+        }
+
+        .section-style-toggle-btn:hover {
+            background: var(--color-border);
+            color: white;
+        }
+
+        .section-title-style-box {
+            background: #f8f9ff;
+            border: 1px solid #dfe2ff;
+            border-radius: 10px;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .title-preset-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(125px, 1fr));
+            gap: 6px;
+        }
+
+        .title-preset-btn {
+            padding: 7px 8px;
+            border-radius: 8px;
+            border: 2px solid #dde0f0;
+            background: white;
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: #444;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.15s;
+        }
+
+        .title-preset-btn:hover {
+            border-color: var(--color-hover);
+        }
+
+        .title-preset-btn.active {
+            border-color: var(--color-border);
+            background: #eef0ff;
+            color: var(--color-border);
+        }
+
+        .color-swatch-row {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .color-swatch-btn {
+            border: 2px solid #ddd;
+            border-radius: 999px;
+            padding: 3px 9px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            cursor: pointer;
+            background: white;
+            color: #333;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .color-swatch-btn:hover {
+            border-color: var(--color-border);
+        }
+
+        .color-swatch-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            display: inline-block;
+            border: 1px solid rgba(0,0,0,0.15);
+        }
+
+        /* Estilos compartidos de títulos llamativos (idénticos a style.css para vista previa 1:1) */
+        .homepage-section-title-wrap {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+
+        .homepage-section-title {
+            --st-color: #4648bb;
+            --st-accent: #84BAF8;
+            margin: 0;
+            line-height: 1.25;
+            font-weight: 800;
+            color: var(--st-color);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            max-width: 100%;
+            flex-wrap: wrap;
+            position: relative;
+        }
+
+        .homepage-section-title.st-size-sm { font-size: 1.1rem; }
+        .homepage-section-title.st-size-md { font-size: 1.4rem; }
+        .homepage-section-title.st-size-lg { font-size: 1.75rem; }
+        .homepage-section-title.st-size-xl { font-size: 2.1rem; }
+
+        .homepage-section-title.st-font-montserrat { font-family: "Montserrat", sans-serif; }
+        .homepage-section-title.st-font-playfair { font-family: "Playfair Display", serif; font-weight: 700; }
+        .homepage-section-title.st-font-dancing { font-family: "Dancing Script", cursive; font-weight: 700; letter-spacing: 0.5px; }
+        .homepage-section-title.st-font-tinos { font-family: "Tinos", serif; font-weight: 700; }
+
+        .homepage-section-title.st-uppercase {
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+        }
+
+        .homepage-section-title .st-icon {
+            font-style: normal;
+            line-height: 1;
+            display: inline-block;
+            -webkit-text-fill-color: initial;
+        }
+
+        .homepage-section-title.st-preset-classic { color: var(--st-color); }
+
+        .homepage-section-title.st-preset-ribbon {
+            background: linear-gradient(135deg, var(--st-color), var(--st-accent));
+            color: #ffffff;
+            padding: 8px 22px;
+            border-radius: 999px;
+            box-shadow: 0 6px 18px color-mix(in srgb, var(--st-color) 32%, transparent);
+            border: 2px solid rgba(255, 255, 255, 0.55);
+        }
+
+        .homepage-section-title.st-preset-gradient .st-text {
+            background: linear-gradient(90deg, var(--st-color) 0%, var(--st-accent) 55%, var(--st-color) 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 2px 5px rgba(70, 72, 187, 0.16));
+        }
+
+        @keyframes musamiTitleShimmer {
+            0% { background-position: 0% 50%; }
+            100% { background-position: 220% 50%; }
+        }
+
+        .homepage-section-title.st-preset-shimmer .st-text {
+            background: linear-gradient(110deg, var(--st-color) 0%, var(--st-color) 35%, #ffffff 48%, var(--st-accent) 56%, var(--st-color) 75%, var(--st-color) 100%);
+            background-size: 220% 100%;
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: musamiTitleShimmer 3.2s linear infinite;
+            filter: drop-shadow(0 2px 5px rgba(70, 72, 187, 0.22));
+        }
+
+        @keyframes musamiTitleGlowPulse {
+            0%, 100% {
+                text-shadow:
+                    0 0 8px color-mix(in srgb, var(--st-accent) 65%, transparent),
+                    0 0 18px color-mix(in srgb, var(--st-color) 45%, transparent);
+            }
+            50% {
+                text-shadow:
+                    0 0 12px color-mix(in srgb, var(--st-accent) 95%, transparent),
+                    0 0 28px color-mix(in srgb, var(--st-color) 70%, transparent);
+            }
+        }
+
+        .homepage-section-title.st-preset-neon {
+            color: var(--st-color);
+            animation: musamiTitleGlowPulse 2.6s ease-in-out infinite;
+        }
+
+        .homepage-section-title-wrap.st-wrap-decorated { gap: 12px; }
+        .homepage-section-title-wrap.st-wrap-decorated::before,
+        .homepage-section-title-wrap.st-wrap-decorated::after {
+            content: "";
+            flex: 1;
+            max-width: 120px;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--st-wrap-color, #4648bb), var(--st-wrap-accent, #84BAF8));
+            border-radius: 2px;
+        }
+        .homepage-section-title-wrap.st-wrap-decorated::after {
+            background: linear-gradient(270deg, transparent, var(--st-wrap-color, #4648bb), var(--st-wrap-accent, #84BAF8));
+        }
+        .homepage-section-title.st-preset-decorated {
+            padding: 2px 10px;
+            color: var(--st-color);
+        }
+        .homepage-section-title.st-preset-decorated::before,
+        .homepage-section-title.st-preset-decorated::after {
+            content: "✦";
+            font-size: 0.72em;
+            color: var(--st-accent);
+        }
+
+        .homepage-section-title.st-preset-outline {
+            color: #ffffff;
+            -webkit-text-stroke: 1.5px var(--st-color);
+            text-shadow: 3px 3px 0 var(--st-accent), 5px 5px 10px rgba(70, 72, 187, 0.22);
+            padding: 2px 8px;
+        }
+
+        @keyframes musamiTitleFloat {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-4px); }
+        }
+        .homepage-section-title.st-preset-float {
+            color: var(--st-color);
+            padding-bottom: 8px;
+            animation: musamiTitleFloat 3.2s ease-in-out infinite;
+        }
+        .homepage-section-title.st-preset-float::after {
+            content: "";
+            position: absolute;
+            left: 10%;
+            right: 10%;
+            bottom: 0;
+            height: 4px;
+            border-radius: 999px;
+            background: linear-gradient(90deg, transparent, var(--st-color), var(--st-accent), transparent);
         }
 
         /* Chips de productos ordenados dentro de una sección */
         .section-products-container {
             display: flex;
             flex-direction: column;
-            gap: 8px;
-            max-height: 250px;
+            gap: 6px;
+            max-height: 290px;
             overflow-y: auto;
-            border: 1px solid #eee;
-            border-radius: 8px;
+            border: 1px solid #e2e4f0;
+            border-radius: 10px;
             padding: 8px;
             background: #fafafa;
         }
@@ -1319,17 +1616,30 @@
             border-radius: 8px;
             padding: 6px 10px;
             gap: 10px;
+            cursor: grab;
+            transition: border-color 0.15s, background-color 0.15s;
+        }
+
+        .section-product-row.dragging {
+            opacity: 0.45;
+            border-color: var(--color-border);
+        }
+
+        .section-product-row.missing-prod {
+            background: #fff5f5;
+            border-color: #f5c6cb;
         }
 
         .section-product-row img {
-            width: 32px;
-            height: 32px;
-            border-radius: 4px;
+            width: 34px;
+            height: 34px;
+            border-radius: 5px;
             object-fit: cover;
+            flex-shrink: 0;
         }
 
         .section-product-title {
-            font-size: 0.8rem;
+            font-size: 0.82rem;
             font-weight: 600;
             flex: 1;
             white-space: nowrap;
@@ -1338,20 +1648,114 @@
         }
 
         .row-ctrl-btn {
-            background: none;
-            border: none;
+            background: #f4f5fb;
+            border: 1px solid #e0e2f0;
+            border-radius: 5px;
             cursor: pointer;
-            color: #777;
-            padding: 4px;
-            font-size: 0.75rem;
+            color: #555;
+            padding: 4px 6px;
+            font-size: 0.72rem;
         }
 
-        .row-ctrl-btn:hover {
+        .row-ctrl-btn:disabled {
+            opacity: 0.3;
+            cursor: default;
+        }
+
+        .row-ctrl-btn:hover:not(:disabled) {
             color: var(--color-border);
+            border-color: var(--color-border);
         }
 
         .row-ctrl-btn.remove {
             color: var(--color-danger);
+            background: #fff5f5;
+            border-color: #fcc;
+        }
+
+        .row-ctrl-btn.remove:hover {
+            background: var(--color-danger);
+            color: white;
+        }
+
+        .search-item-row:hover {
+            background-color: #f3f5ff;
+        }
+
+        /* Modal Explorador / Selector de Productos para Secciones */
+        .section-picker-modal-card {
+            max-width: 720px;
+            width: 100%;
+            max-height: 92vh;
+            display: flex;
+            flex-direction: column;
+            padding: 18px;
+        }
+
+        .picker-list-scroll {
+            flex: 1;
+            overflow-y: auto;
+            border: 1px solid #e2e4f0;
+            border-radius: 10px;
+            background: #fafafa;
+            padding: 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            min-height: 220px;
+            max-height: 50vh;
+        }
+
+        .picker-item-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 10px;
+            background: white;
+            border: 1px solid #e2e2e2;
+            border-radius: 9px;
+            transition: border-color 0.15s, background-color 0.15s;
+        }
+
+        .picker-item-row.already-in {
+            background: #f0fdf4;
+            border-color: #86efac;
+        }
+
+        .picker-item-row img {
+            width: 44px;
+            height: 44px;
+            border-radius: 6px;
+            object-fit: cover;
+            flex-shrink: 0;
+            border: 1px solid #eee;
+        }
+
+        .picker-toggle-btn {
+            padding: 7px 12px;
+            border-radius: 8px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            cursor: pointer;
+            border: none;
+            white-space: nowrap;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .picker-toggle-btn.add {
+            background: var(--color-border);
+            color: white;
+        }
+
+        .picker-toggle-btn.added {
+            background: #27ae60;
+            color: white;
+        }
+
+        .picker-toggle-btn.added:hover {
+            background: var(--color-danger);
         }
 
         /* Banner preview */
@@ -1665,12 +2069,17 @@
         <div id="tab-design" class="tab-content" style="display: none;">
             <!-- Creador de Sección -->
             <div class="creator-card" style="border-color: var(--color-border);">
-                <h2><i class="fa-solid fa-folder-plus" style="color: var(--color-border);"></i> Agregar Sección a la Portada</h2>
+                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 10px;">
+                    <h2 style="margin: 0;"><i class="fa-solid fa-folder-plus" style="color: var(--color-border);"></i> Agregar Sección a la Portada</h2>
+                    <button type="button" onclick="loadHomepageSections(true)" style="background: #eef0ff; color: var(--color-border); border: 1px solid #b8baff; padding: 7px 12px; border-radius: 8px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; font-size: 0.82rem;">
+                        <i class="fa-solid fa-arrows-rotate"></i> Recargar Portada y Catálogo
+                    </button>
+                </div>
                 <div class="form-grid">
                     <div class="form-row">
                         <div class="form-group" style="flex: 2;">
                             <label for="new-section-title">Título de la Sección</label>
-                            <input type="text" id="new-section-title" placeholder="Ej. Ofertas del Mes o Destacados">
+                            <input type="text" id="new-section-title" oninput="updateNewSectionTitlePreview()" placeholder="Ej. Ofertas del Mes, Nuevos Ingresos, Destacados...">
                         </div>
                         <div class="form-group" style="flex: 1;">
                             <label for="new-section-type">Tipo</label>
@@ -1681,6 +2090,38 @@
                             </select>
                         </div>
                     </div>
+
+                    <div class="form-row">
+                        <div class="form-group" style="flex: 1;">
+                            <label for="new-section-preset">Estilo / Efecto del Nombre (Opcional)</label>
+                            <select id="new-section-preset" onchange="updateNewSectionTitlePreview()">
+                                <option value="classic">Clásico Musamí (Normal)</option>
+                                <option value="ribbon">Etiqueta / Píldora Elegante</option>
+                                <option value="gradient">Degradado Brillante</option>
+                                <option value="shimmer">✨ Destello Animado</option>
+                                <option value="neon">💫 Resplandor Glow</option>
+                                <option value="decorated">✦ Líneas Boutique</option>
+                                <option value="outline">🎨 Relieve / Contorno Pop</option>
+                                <option value="float">🎈 Flotante + Subrayado</option>
+                            </select>
+                        </div>
+                        <div class="form-group" style="flex: 1;">
+                            <label for="new-section-icon">Adorno / Ícono</label>
+                            <select id="new-section-icon" onchange="updateNewSectionTitlePreview()">
+                                <option value="none">Sin ícono</option>
+                                <option value="sparkles">✨ Destellos</option>
+                                <option value="diamond">💎 Diamante</option>
+                                <option value="fire">🔥 Tendencia</option>
+                                <option value="heart">💖 Corazón</option>
+                                <option value="star">⭐ Estrella</option>
+                                <option value="ribbon">🎀 Moño</option>
+                                <option value="new">🆕 Nuevo</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div id="new-section-title-preview" class="section-title-preview-stage" style="display: none;"></div>
+
                     <button class="save-btn" onclick="addNewSection()" style="margin-top: 5px;">
                         <i class="fa-solid fa-plus"></i> Agregar Nueva Sección
                     </button>
@@ -1709,6 +2150,7 @@
 
         // Estado
         let allProducts = [];
+        let allProductsRecentOrder = [];
         let filteredProducts = [];
         let allSections = [];
         let activeCategory = "ALL";
@@ -1719,6 +2161,7 @@
         let drafts = {};
         let activeDraftId = "draft_default";
         const dirtyProducts = new Set();
+        const dirtySections = new Set();
         let createFormDirty = false;
         let currentModalProductId = null;
         window.__pendingNewProductPayload = null;
@@ -1770,6 +2213,19 @@
                 .replace(/>/g, "&gt;");
         }
 
+        function normalizeSearchText(str) {
+            return String(str ?? "")
+                .toLowerCase()
+                .normalize("NFD")
+                .replace(/[\u0300-\u036f]/g, "")
+                .trim();
+        }
+
+        function isPanelUploadedProduct(p) {
+            if (!p || !p.id) return false;
+            return /^(bisuteria|plata|maquillaje|accesorios)-.+-\d{3}$/.test(p.id);
+        }
+
         function getProductCoverImage(p) {
             if (!p) return "diamond.svg";
             if (Array.isArray(p.images) && p.images.length > 0) return p.images[0];
@@ -1783,7 +2239,7 @@
 
         // Advertencia de cambios sin guardar
         function updateUnsavedWarning() {
-            const count = dirtyProducts.size + (createFormDirty ? 1 : 0);
+            const count = dirtyProducts.size + dirtySections.size + (createFormDirty ? 1 : 0);
             if (count > 0) {
                 if (unsavedCountEl) unsavedCountEl.textContent = count;
                 if (unsavedWarningBar) unsavedWarningBar.style.display = "flex";
@@ -2407,8 +2863,8 @@
 
         // Logout protegido si hay cambios sin guardar ni en borrador
         logoutBtn.addEventListener("click", async () => {
-            if (dirtyProducts.size > 0 || createFormDirty) {
-                const confirmExit = confirm("Tienes productos editados o nuevos sin guardar ni dejar en borrador. Si sales, se perderán estos cambios. ¿Deseas salir de todas formas?");
+            if (dirtyProducts.size > 0 || dirtySections.size > 0 || createFormDirty) {
+                const confirmExit = confirm("Tienes cambios en productos o secciones sin guardar. Si sales, se perderán estos cambios. ¿Deseas salir de todas formas?");
                 if (!confirmExit) return;
             }
             await window.supabaseClient.auth.signOut();
@@ -2417,6 +2873,19 @@
         });
 
         // 2. Cargar Catálogo Completo
+        async function fetchAllProductsData() {
+            const { data, error } = await window.supabaseClient
+                .from("products")
+                .select("*");
+
+            if (error) throw error;
+            const rawList = Array.isArray(data) ? data : [];
+            // Preservar orden inverso de llegada (los más recientemente subidos aparecen primero)
+            allProductsRecentOrder = [...rawList].reverse();
+            allProducts = [...rawList].sort((a, b) => (a.title || "").localeCompare(b.title || ""));
+            return allProducts;
+        }
+
         async function loadProductsFromSupabase() {
             productsContainer.innerHTML = `
                 <div style="text-align: center; padding: 40px; font-weight: bold; color: var(--color-border); font-size: 1.1rem;">
@@ -2425,13 +2894,7 @@
             `;
             
             try {
-                const { data, error } = await window.supabaseClient
-                    .from("products")
-                    .select("*");
-
-                if (error) throw error;
-
-                allProducts = data.sort((a, b) => a.title.localeCompare(b.title));
+                await fetchAllProductsData();
                 applyFilters();
                 updateDraftsBadge();
             } catch (err) {
@@ -2445,13 +2908,13 @@
 
         // Filtrar y Renderizar Catálogo
         function applyFilters() {
+            const q = normalizeSearchText(searchQuery);
             filteredProducts = allProducts.filter(p => {
                 const matchesCategory = (activeCategory === "ALL" || p.category === activeCategory);
-                const q = searchQuery.toLowerCase();
                 const matchesSearch = !q || 
-                    p.title.toLowerCase().indexOf(q) !== -1 || 
-                    p.id.toLowerCase().indexOf(q) !== -1 ||
-                    (p.brand && p.brand.toLowerCase().indexOf(q) !== -1);
+                    normalizeSearchText(p.title).includes(q) || 
+                    normalizeSearchText(p.id).includes(q) ||
+                    (p.brand && normalizeSearchText(p.brand).includes(q));
                 
                 return matchesCategory && matchesSearch;
             });
@@ -5186,9 +5649,9 @@
 
         // Advertencia beforeunload: previene cerrar si hay cambios sin guardar ni dejar en borrador
         window.addEventListener("beforeunload", (e) => {
-            if (dirtyProducts.size > 0 || createFormDirty) {
+            if (dirtyProducts.size > 0 || dirtySections.size > 0 || createFormDirty) {
                 e.preventDefault();
-                e.returnValue = "Tienes cambios o productos sin guardar ni dejar en borrador. ¿Seguro que deseas salir?";
+                e.returnValue = "Tienes cambios en productos o secciones de portada sin guardar. ¿Seguro que deseas salir?";
                 return e.returnValue;
             }
         });
@@ -5196,31 +5659,496 @@
         // ==========================================
         // GESTOR DE DISEÑO DE PORTADA (SECCIONES)
         // ==========================================
+        const SECTION_TITLE_PRESETS = [
+            { id: "classic", label: "Clásico" },
+            { id: "ribbon", label: "🏷️ Etiqueta" },
+            { id: "gradient", label: "🌈 Degradado" },
+            { id: "shimmer", label: "✨ Destello" },
+            { id: "neon", label: "💫 Glow" },
+            { id: "decorated", label: "✦ Boutique" },
+            { id: "outline", label: "🎨 Contorno" },
+            { id: "float", label: "🎈 Flotante" }
+        ];
 
-        async function loadHomepageSections() {
+        const SECTION_TITLE_FONTS = [
+            { id: "montserrat", label: "Moderna (Montserrat)" },
+            { id: "playfair", label: "Elegante (Playfair)" },
+            { id: "dancing", label: "Manuscrita (Dancing)" },
+            { id: "tinos", label: "Clásica (Tinos)" }
+        ];
+
+        const SECTION_TITLE_SIZES = [
+            { id: "sm", label: "Pequeño" },
+            { id: "md", label: "Normal" },
+            { id: "lg", label: "Grande" },
+            { id: "xl", label: "Extra Grande" }
+        ];
+
+        const SECTION_TITLE_ICONS = [
+            { id: "none", label: "Sin ícono", char: "" },
+            { id: "sparkles", label: "✨ Destellos", char: "✨" },
+            { id: "diamond", label: "💎 Diamante", char: "💎" },
+            { id: "fire", label: "🔥 Tendencia", char: "🔥" },
+            { id: "heart", label: "💖 Corazón", char: "💖" },
+            { id: "star", label: "⭐ Estrella", char: "⭐" },
+            { id: "ribbon", label: "🎀 Moño", char: "🎀" },
+            { id: "new", label: "🆕 Nuevo", char: "🆕" }
+        ];
+
+        const SECTION_TITLE_PALETTES = [
+            { name: "Musamí", color: "#4648bb", accent: "#84BAF8" },
+            { name: "Rosa Glam", color: "#c2185b", accent: "#ff80ab" },
+            { name: "Dorado", color: "#b8860b", accent: "#ffd54f" },
+            { name: "Lavanda", color: "#6c3483", accent: "#d2b4de" },
+            { name: "Coral", color: "#d84315", accent: "#ffab91" }
+        ];
+
+        const sectionProductsFilterMap = {};
+        const sectionStyleExpandedMap = {};
+        let pickerContext = {
+            sectionId: null,
+            query: "",
+            category: "ALL",
+            sort: "recent",
+            insertPos: "end"
+        };
+
+        function getSectionTitleStyle(section) {
+            const raw = (section?.content && typeof section.content === "object" && section.content.title_style)
+                ? section.content.title_style
+                : {};
+            const defaultShow = section?.type !== "banner";
+            return {
+                preset: raw.preset || "classic",
+                font: raw.font || "montserrat",
+                color: raw.color || "#4648bb",
+                accentColor: raw.accentColor || "#84BAF8",
+                size: raw.size || "md",
+                uppercase: !!raw.uppercase,
+                icon: raw.icon || "none",
+                showTitle: raw.showTitle !== undefined ? !!raw.showTitle : defaultShow
+            };
+        }
+
+        function ensureSectionTitleStyle(section) {
+            if (!section.content || typeof section.content !== "object") {
+                section.content = {};
+            }
+            if (!section.content.title_style || typeof section.content.title_style !== "object") {
+                section.content.title_style = getSectionTitleStyle(section);
+            }
+            return section.content.title_style;
+        }
+
+        function buildAdminSectionTitlePreviewHtml(titleText, styleObj, fallbackLabel = "Título de Sección") {
+            const st = styleObj || getSectionTitleStyle({});
+            const displayText = (titleText || "").trim() || fallbackLabel;
+            if (!st.showTitle) {
+                return `<span style="font-size: 0.78rem; color: #888; font-style: italic;"><i class="fa-regular fa-eye-slash"></i> Título oculto en la portada</span>`;
+            }
+            const iconDef = SECTION_TITLE_ICONS.find(ic => ic.id === st.icon) || SECTION_TITLE_ICONS[0];
+            const iconLeft = iconDef.char ? `<span class="st-icon">${iconDef.char}</span>` : "";
+            const iconRight = (iconDef.char && (st.preset === "ribbon" || st.preset === "decorated" || st.preset === "shimmer"))
+                ? `<span class="st-icon">${iconDef.char}</span>`
+                : "";
+            const wrapCls = st.preset === "decorated" ? "homepage-section-title-wrap st-wrap-decorated" : "homepage-section-title-wrap";
+            const upperCls = st.uppercase ? "st-uppercase" : "";
+
+            return `
+                <div class="${wrapCls}" style="--st-wrap-color: ${escapeAttr(st.color)}; --st-wrap-accent: ${escapeAttr(st.accentColor)};">
+                    <h2 class="homepage-section-title st-preset-${escapeAttr(st.preset)} st-font-${escapeAttr(st.font)} st-size-${escapeAttr(st.size)} ${upperCls}" style="--st-color: ${escapeAttr(st.color)}; --st-accent: ${escapeAttr(st.accentColor)};">
+                        ${iconLeft}<span class="st-text">${escapeAttr(displayText)}</span>${iconRight}
+                    </h2>
+                </div>
+            `;
+        }
+
+        window.updateNewSectionTitlePreview = function() {
+            const title = document.getElementById("new-section-title")?.value || "";
+            const preset = document.getElementById("new-section-preset")?.value || "classic";
+            const icon = document.getElementById("new-section-icon")?.value || "none";
+            const box = document.getElementById("new-section-title-preview");
+            if (!box) return;
+
+            if (!title.trim() && preset === "classic" && icon === "none") {
+                box.style.display = "none";
+                return;
+            }
+            box.style.display = "flex";
+            box.innerHTML = buildAdminSectionTitlePreviewHtml(title, {
+                preset,
+                font: "montserrat",
+                color: "#4648bb",
+                accentColor: "#84BAF8",
+                size: "md",
+                uppercase: false,
+                icon,
+                showTitle: true
+            }, "Vista previa del título");
+        };
+
+        function markSectionDirty(sectionId) {
+            dirtySections.add(sectionId);
+            updateUnsavedWarning();
+            const card = sectionsContainer.querySelector(`.section-card[data-id="${CSS.escape(sectionId)}"]`);
+            if (card) {
+                card.classList.add("is-dirty");
+                const badge = card.querySelector(".section-unsaved-badge");
+                if (badge) badge.style.display = "inline-flex";
+            }
+        }
+
+        function getProductSearchHaystack(p) {
+            let parts = [p.title, p.id, p.brand, p.category, p.subcategory];
+            if (p.variants && typeof p.variants === "object") {
+                Object.values(p.variants).forEach(v => {
+                    if (v?.label) parts.push(v.label);
+                });
+            }
+            return normalizeSearchText(parts.filter(Boolean).join(" "));
+        }
+
+        function getProductDisplayPriceAndStock(p) {
+            if (!p) return { priceText: "", stockText: "", isAgotado: false };
+            if (p.variants && typeof p.variants === "object" && Object.keys(p.variants).length > 0) {
+                const vars = Object.values(p.variants);
+                const prices = vars.map(v => Number(v.price)).filter(n => !isNaN(n));
+                const minP = prices.length ? Math.min(...prices) : 0;
+                const totalStock = vars.reduce((sum, v) => sum + (Number(v.stock) || 0), 0);
+                return {
+                    priceText: `Desde $${minP.toLocaleString("es-CL")}`,
+                    stockText: totalStock > 0 ? `${vars.length} var. · Stock ${totalStock}` : "Agotado",
+                    isAgotado: totalStock <= 0
+                };
+            }
+            const pr = Number(p.price) || 0;
+            const st = Number(p.stock) || 0;
+            return {
+                priceText: `$${pr.toLocaleString("es-CL")}`,
+                stockText: st > 0 ? `Stock ${st}` : "Agotado",
+                isAgotado: st <= 0
+            };
+        }
+
+        async function loadHomepageSections(manual = false) {
+            if (manual && dirtySections.size > 0) {
+                if (!confirm("Tienes cambios sin guardar en una o más secciones de portada. Si recargas ahora se perderán. ¿Recargar de todas formas?")) {
+                    return;
+                }
+            }
+
             sectionsContainer.innerHTML = `
                 <div style="text-align: center; padding: 40px; font-weight: bold; color: var(--color-border); font-size: 1.1rem;">
-                    <i class="fa-solid fa-circle-notch fa-spin"></i> Cargando diseño de portada...
+                    <i class="fa-solid fa-circle-notch fa-spin"></i> Cargando diseño de portada y catálogo actualizado...
                 </div>
             `;
 
             try {
-                const { data, error } = await window.supabaseClient
-                    .from("homepage_sections")
-                    .select("*")
-                    .order("position", { ascending: true });
+                // Siempre traer productos actualizados en paralelo para que aparezcan todos los productos nuevos subidos desde el panel
+                const [sectionsRes] = await Promise.all([
+                    window.supabaseClient
+                        .from("homepage_sections")
+                        .select("*")
+                        .order("position", { ascending: true }),
+                    fetchAllProductsData().catch(err => console.warn("Aviso recargando catálogo para portada:", err))
+                ]);
 
-                if (error) throw error;
+                if (sectionsRes.error) throw sectionsRes.error;
 
-                allSections = data || [];
+                allSections = sectionsRes.data || [];
+                dirtySections.clear();
+                updateUnsavedWarning();
                 renderSections();
+                if (manual) {
+                    showToast(`Portada y catálogo (${allProducts.length} productos) sincronizados`);
+                }
             } catch (e) {
                 sectionsContainer.innerHTML = `
                     <div style="text-align: center; padding: 40px; color: var(--color-danger); font-weight: bold;">
-                        <i class="fa-solid fa-triangle-exclamation"></i> Error al cargar diseño: <br> ${e.message}
+                        <i class="fa-solid fa-triangle-exclamation"></i> Error al cargar diseño: <br> ${escapeAttr(e.message)}
                     </div>
                 `;
             }
+        }
+
+        function buildTitleStyleEditorHtml(sectionId, st) {
+            const safeId = escapeAttr(sectionId);
+            const isExpanded = !!sectionStyleExpandedMap[sectionId];
+
+            return `
+                <div style="display: flex; flex-direction: column; gap: 8px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;">
+                        <button type="button" class="section-style-toggle-btn" onclick="toggleSectionStylePanel('${safeId}')">
+                            <i class="fa-solid fa-wand-magic-sparkles"></i>
+                            ${isExpanded ? "Ocultar Estilo y Efectos del Nombre" : "Personalizar Estilo y Efectos del Nombre"}
+                            <i class="fa-solid ${isExpanded ? "fa-chevron-up" : "fa-chevron-down"}" style="font-size: 0.7rem;"></i>
+                        </button>
+                        <label style="font-size: 0.78rem; font-weight: 700; color: #555; display: inline-flex; align-items: center; gap: 5px; cursor: pointer;">
+                            <input type="checkbox" ${st.showTitle ? "checked" : ""} onchange="updateSectionTitleStyleProp('${safeId}', 'showTitle', this.checked)">
+                            Mostrar título en portada
+                        </label>
+                    </div>
+
+                    <div class="section-title-preview-stage" id="section-title-preview-${safeId}">
+                        ${buildAdminSectionTitlePreviewHtml(allSections.find(s => s.id === sectionId)?.title, st)}
+                    </div>
+
+                    <div class="section-title-style-box" id="section-style-panel-${safeId}" style="display: ${isExpanded ? "flex" : "none"};">
+                        <div>
+                            <div style="font-size: 0.78rem; font-weight: 700; color: #444; margin-bottom: 6px;">Estilo / Efecto visual:</div>
+                            <div class="title-preset-grid">
+                                ${SECTION_TITLE_PRESETS.map(p => `
+                                    <button type="button" class="title-preset-btn ${st.preset === p.id ? "active" : ""}" onclick="updateSectionTitleStyleProp('${safeId}', 'preset', '${p.id}', true)">
+                                        ${p.label}
+                                    </button>
+                                `).join("")}
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label style="font-size: 0.78rem;">Fuente</label>
+                                <select onchange="updateSectionTitleStyleProp('${safeId}', 'font', this.value)" style="padding: 7px; border-radius: 7px; border: 2px solid #ddd; font-size: 0.82rem;">
+                                    ${SECTION_TITLE_FONTS.map(f => `<option value="${f.id}" ${st.font === f.id ? "selected" : ""}>${f.label}</option>`).join("")}
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label style="font-size: 0.78rem;">Tamaño</label>
+                                <select onchange="updateSectionTitleStyleProp('${safeId}', 'size', this.value)" style="padding: 7px; border-radius: 7px; border: 2px solid #ddd; font-size: 0.82rem;">
+                                    ${SECTION_TITLE_SIZES.map(sz => `<option value="${sz.id}" ${st.size === sz.id ? "selected" : ""}>${sz.label}</option>`).join("")}
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label style="font-size: 0.78rem;">Ícono / Adorno</label>
+                                <select onchange="updateSectionTitleStyleProp('${safeId}', 'icon', this.value)" style="padding: 7px; border-radius: 7px; border: 2px solid #ddd; font-size: 0.82rem;">
+                                    ${SECTION_TITLE_ICONS.map(ic => `<option value="${ic.id}" ${st.icon === ic.id ? "selected" : ""}>${ic.label}</option>`).join("")}
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="prop-inline-row" style="justify-content: space-between;">
+                            <div class="prop-inline-row">
+                                <label>Color principal: <input type="color" id="st-color-${safeId}" value="${escapeAttr(st.color)}" oninput="updateSectionTitleStyleProp('${safeId}', 'color', this.value)"></label>
+                                <label>Color efecto/brillo: <input type="color" id="st-accent-${safeId}" value="${escapeAttr(st.accentColor)}" oninput="updateSectionTitleStyleProp('${safeId}', 'accentColor', this.value)"></label>
+                            </div>
+                            <label style="cursor: pointer;">
+                                <input type="checkbox" ${st.uppercase ? "checked" : ""} onchange="updateSectionTitleStyleProp('${safeId}', 'uppercase', this.checked)">
+                                TODO MAYÚSCULAS
+                            </label>
+                        </div>
+
+                        <div class="color-swatch-row">
+                            <span style="font-size: 0.74rem; font-weight: 700; color: #666;">Paletas rápidas:</span>
+                            ${SECTION_TITLE_PALETTES.map(pal => `
+                                <button type="button" class="color-swatch-btn" onclick="applySectionTitlePalette('${safeId}', '${pal.color}', '${pal.accent}')">
+                                    <span class="color-swatch-dot" style="background: linear-gradient(135deg, ${pal.color}, ${pal.accent});"></span>
+                                    ${pal.name}
+                                </button>
+                            `).join("")}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function buildSectionCardInnerHtml(section, index) {
+            const safeId = escapeAttr(section.id);
+            const isDirty = dirtySections.has(section.id);
+            const st = getSectionTitleStyle(section);
+            const typeLabelMap = { slider: "Slider Horizontal", grid: "Cuadrícula", banner: "Banner" };
+
+            let headerHtml = `
+                <div class="section-card-header">
+                    <div>
+                        <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+                            <span class="section-type-badge ${escapeAttr(section.type)}">${typeLabelMap[section.type] || escapeAttr(section.type)}</span>
+                            <span style="font-size: 0.72rem; color: #888;">Posición #${index + 1}</span>
+                            <span class="section-unsaved-badge" style="display: ${isDirty ? "inline-flex" : "none"};">
+                                <i class="fa-solid fa-circle-exclamation"></i> Sin guardar
+                            </span>
+                        </div>
+                        <h3 class="section-header-title-text">${escapeAttr(section.title || "Sin Título")}</h3>
+                    </div>
+                    <div style="display:flex; align-items:center; gap: 8px;">
+                        <div class="section-order-btns">
+                            <button type="button" class="order-btn" onclick="moveSection('${safeId}', -1)" ${index === 0 ? "disabled" : ""} title="Subir sección">▲</button>
+                            <button type="button" class="order-btn" onclick="moveSection('${safeId}', 1)" ${index === allSections.length - 1 ? "disabled" : ""} title="Bajar sección">▼</button>
+                        </div>
+                        <button type="button" class="section-delete-btn" onclick="deleteSection('${safeId}')" title="Eliminar sección"><i class="fa-solid fa-trash-can"></i></button>
+                    </div>
+                </div>
+            `;
+
+            const titleAndTypeControlsHtml = `
+                <div class="form-row">
+                    <div class="form-group" style="flex: 2;">
+                        <label>Título de la Sección</label>
+                        <input type="text" value="${escapeAttr(section.title || "")}" oninput="updateSectionTitleLocal('${safeId}', this.value)" placeholder="Ej. Destacados, Nuevos Ingresos..." style="padding:8px 10px; border-radius:8px; border:2px solid #ddd; outline:none; font-size:0.88rem; font-family:inherit; font-weight:600;">
+                    </div>
+                    <div class="form-group" style="flex: 1; min-width: 150px;">
+                        <label>Tipo de Sección</label>
+                        <select onchange="changeSectionTypeLocal('${safeId}', this.value)" style="padding:8px 10px; border-radius:8px; border:2px solid #ddd; outline:none; font-size:0.85rem; font-family:inherit; font-weight:600;">
+                            <option value="slider" ${section.type === "slider" ? "selected" : ""}>Slider (Horizontal)</option>
+                            <option value="grid" ${section.type === "grid" ? "selected" : ""}>Catálogo (Cuadrícula)</option>
+                            <option value="banner" ${section.type === "banner" ? "selected" : ""}>Banner (Publicidad)</option>
+                        </select>
+                    </div>
+                </div>
+                ${buildTitleStyleEditorHtml(section.id, st)}
+            `;
+
+            let bodyHtml = "";
+
+            if (section.type === "slider" || section.type === "grid") {
+                const productsList = Array.isArray(section.product_ids) ? section.product_ids : [];
+                const filterQ = normalizeSearchText(sectionProductsFilterMap[section.id] || "");
+
+                // Detectar duplicados o productos borrados
+                const seenSet = new Set();
+                let issuesCount = 0;
+                productsList.forEach(pid => {
+                    const exists = allProducts.some(p => p.id === pid);
+                    if (!exists || seenSet.has(pid)) issuesCount++;
+                    seenSet.add(pid);
+                });
+
+                let chipsHtml = "";
+                if (productsList.length === 0) {
+                    chipsHtml = `<div style="text-align:center; padding:18px; color:#888; font-size:0.82rem;">No hay productos en esta sección aún. Usa el buscador o pulsa <strong>"Explorar Catálogo"</strong> abajo.</div>`;
+                } else {
+                    const rows = [];
+                    productsList.forEach((pid, pIdx) => {
+                        const prod = allProducts.find(p => p.id === pid);
+                        const title = prod ? prod.title : `${pid} (Producto eliminado)`;
+                        const img = getProductCoverImage(prod);
+                        if (filterQ && !normalizeSearchText(title + " " + pid).includes(filterQ)) {
+                            return;
+                        }
+                        const isMissing = !prod;
+                        rows.push(`
+                            <div class="section-product-row ${isMissing ? "missing-prod" : ""}" draggable="${filterQ ? "false" : "true"}" data-pidx="${pIdx}">
+                                <div style="display:flex; align-items:center; gap:8px; overflow:hidden; flex: 1;">
+                                    <span style="font-size: 0.7rem; font-weight: 700; color: #999; min-width: 22px;">#${pIdx + 1}</span>
+                                    <img src="${escapeAttr(img)}" loading="lazy">
+                                    <div style="overflow: hidden; flex: 1;">
+                                        <div class="section-product-title">${escapeAttr(title)}</div>
+                                        <div style="font-size: 0.68rem; color: ${isMissing ? "#c0392b" : "#888"}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                                            ${isMissing ? "⚠️ No existe en catálogo" : escapeAttr(pid)}
+                                        </div>
+                                    </div>
+                                </div>
+                                <div style="display:flex; gap:3px; flex-shrink: 0;">
+                                    <button type="button" class="row-ctrl-btn" onclick="moveProductToEdge('${safeId}', ${pIdx}, 'top')" ${pIdx === 0 ? "disabled" : ""} title="Mover al inicio">⏮</button>
+                                    <button type="button" class="row-ctrl-btn" onclick="moveProduct('${safeId}', ${pIdx}, -1)" ${pIdx === 0 ? "disabled" : ""} title="Subir 1 lugar">▲</button>
+                                    <button type="button" class="row-ctrl-btn" onclick="moveProduct('${safeId}', ${pIdx}, 1)" ${pIdx === productsList.length - 1 ? "disabled" : ""} title="Bajar 1 lugar">▼</button>
+                                    <button type="button" class="row-ctrl-btn" onclick="moveProductToEdge('${safeId}', ${pIdx}, 'bottom')" ${pIdx === productsList.length - 1 ? "disabled" : ""} title="Mover al final">⏭</button>
+                                    <button type="button" class="row-ctrl-btn remove" onclick="removeProductFromSection('${safeId}', ${pIdx})" title="Quitar de esta sección"><i class="fa-solid fa-xmark"></i></button>
+                                </div>
+                            </div>
+                        `);
+                    });
+
+                    chipsHtml = rows.length > 0
+                        ? rows.join("")
+                        : `<div style="text-align:center; padding:12px; color:#888; font-size:0.8rem;">Ningún producto de esta sección coincide con el filtro.</div>`;
+                }
+
+                bodyHtml = `
+                    <div class="form-group">
+                        <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 4px;">
+                            <label style="margin: 0;">Productos en la Sección (${productsList.length}) <span style="font-weight: 400; color: #777; font-size: 0.76rem;">— Arrastra o usa las flechas para ordenar</span></label>
+                            ${issuesCount > 0 ? `
+                                <button type="button" onclick="cleanSectionProducts('${safeId}')" style="background: #fff3cd; color: #856404; border: 1px solid #ffeeba; border-radius: 6px; padding: 4px 8px; font-size: 0.72rem; font-weight: 700; cursor: pointer;">
+                                    <i class="fa-solid fa-broom"></i> Limpiar ${issuesCount} duplicado/eliminado
+                                </button>
+                            ` : ""}
+                        </div>
+                        ${productsList.length > 8 ? `
+                            <input type="text" value="${escapeAttr(sectionProductsFilterMap[section.id] || "")}" oninput="filterInsideSectionProducts('${safeId}', this.value)" placeholder="Filtrar dentro de los ${productsList.length} productos de esta sección..." style="padding: 6px 10px; border: 1px solid #d5d8ec; border-radius: 7px; font-size: 0.8rem; margin-bottom: 6px; background: #fcfcff;">
+                        ` : ""}
+                        <div class="section-products-container" data-section-id="${safeId}">
+                            ${chipsHtml}
+                        </div>
+                    </div>
+                    ${renderProductSearch(section.id)}
+                `;
+            } else if (section.type === "banner") {
+                const content = (section.content && typeof section.content === "object") ? section.content : {};
+                const imgUrl = content.image_url || "diamond.svg";
+                const linkUrl = content.link_url || "";
+
+                bodyHtml = `
+                    <div class="form-group">
+                        <label>Subir Imagen de Banner</label>
+                        <input type="file" accept="image/*" onchange="handleBannerUpload(this, '${safeId}')" style="font-size:0.82rem;">
+                    </div>
+                    <div class="banner-preview-box">
+                        <img src="${escapeAttr(imgUrl)}" id="banner-preview-${safeId}" alt="Vista previa de banner">
+                    </div>
+                    <div class="form-group">
+                        <label>Enlace del Banner (Ruta de Categoría, Ej: accesorios.html u ojos.html)</label>
+                        <input type="text" value="${escapeAttr(linkUrl)}" oninput="updateBannerLinkLocal('${safeId}', this.value)" placeholder="Ej. plataesterlina.html o mojos.html" style="padding:8px; border-radius:8px; border:2px solid #ddd; outline:none; font-size:0.85rem; font-family:inherit;">
+                    </div>
+                `;
+            }
+
+            return `
+                ${headerHtml}
+                <div style="display:flex; flex-direction:column; gap:12px;">
+                    ${titleAndTypeControlsHtml}
+                    ${bodyHtml}
+                </div>
+                <button type="button" class="save-btn" onclick="saveSectionChanges('${safeId}')" style="background-color: var(--color-border); margin-top:5px;">
+                    <i class="fa-solid fa-floppy-disk"></i> Guardar Cambios de Sección
+                </button>
+            `;
+        }
+
+        function wireSectionProductDragDrop(cardDiv, sectionId) {
+            const listEl = cardDiv.querySelector(".section-products-container");
+            if (!listEl) return;
+
+            let dragFromIdx = null;
+            listEl.querySelectorAll('.section-product-row[draggable="true"]').forEach(row => {
+                row.addEventListener("dragstart", (ev) => {
+                    dragFromIdx = parseInt(row.dataset.pidx);
+                    row.classList.add("dragging");
+                    ev.dataTransfer.effectAllowed = "move";
+                });
+                row.addEventListener("dragend", () => {
+                    row.classList.remove("dragging");
+                    dragFromIdx = null;
+                });
+                row.addEventListener("dragover", (ev) => ev.preventDefault());
+                row.addEventListener("drop", (ev) => {
+                    ev.preventDefault();
+                    const targetIdx = parseInt(row.dataset.pidx);
+                    if (dragFromIdx === null || isNaN(targetIdx) || dragFromIdx === targetIdx) return;
+                    const sec = allSections.find(s => s.id === sectionId);
+                    if (!sec || !Array.isArray(sec.product_ids)) return;
+                    const [moved] = sec.product_ids.splice(dragFromIdx, 1);
+                    sec.product_ids.splice(targetIdx, 0, moved);
+                    markSectionDirty(sectionId);
+                    rerenderSingleSectionCard(sectionId);
+                });
+            });
+        }
+
+        function rerenderSingleSectionCard(sectionId) {
+            const idx = allSections.findIndex(s => s.id === sectionId);
+            if (idx === -1) return;
+            const existingCard = sectionsContainer.querySelector(`.section-card[data-id="${CSS.escape(sectionId)}"]`);
+            if (!existingCard) {
+                renderSections();
+                return;
+            }
+            const prevScroll = existingCard.querySelector(".section-products-container")?.scrollTop || 0;
+            const section = allSections[idx];
+            existingCard.className = "section-card" + (dirtySections.has(section.id) ? " is-dirty" : "");
+            existingCard.innerHTML = buildSectionCardInnerHtml(section, idx);
+            wireSectionProductDragDrop(existingCard, section.id);
+            const newListEl = existingCard.querySelector(".section-products-container");
+            if (newListEl) newListEl.scrollTop = prevScroll;
         }
 
         function renderSections() {
@@ -5233,161 +6161,249 @@
 
             allSections.forEach((section, index) => {
                 const cardDiv = document.createElement("div");
-                cardDiv.className = "section-card";
+                cardDiv.className = "section-card" + (dirtySections.has(section.id) ? " is-dirty" : "");
                 cardDiv.dataset.id = section.id;
-
-                // Cabecera de sección
-                let headerHtml = `
-                    <div class="section-card-header">
-                        <div>
-                            <span class="section-type-badge ${section.type}">${section.type}</span>
-                            <h3>${section.title || "Sin Título"}</h3>
-                        </div>
-                        <div style="display:flex; align-items:center; gap: 8px;">
-                            <div class="section-order-btns">
-                                <button class="order-btn" onclick="moveSection('${section.id}', -1)" ${index === 0 ? 'disabled' : ''}>▲</button>
-                                <button class="order-btn" onclick="moveSection('${section.id}', 1)" ${index === allSections.length - 1 ? 'disabled' : ''}>▼</button>
-                            </div>
-                            <button class="section-delete-btn" onclick="deleteSection('${section.id}')" title="Eliminar sección"><i class="fa-solid fa-trash-can"></i></button>
-                        </div>
-                    </div>
-                `;
-
-                let contentHtml = "";
-
-                // Configuración según tipo
-                if (section.type === "slider" || section.type === "grid") {
-                    const productsList = section.product_ids || [];
-                    
-                    let chipsHtml = "";
-                    if (productsList.length === 0) {
-                        chipsHtml = `<div style="text-align:center; padding:10px; color:#888; font-size:0.8rem;">No hay productos en esta sección.</div>`;
-                    } else {
-                        chipsHtml = productsList.map((pid, pIdx) => {
-                            const prod = allProducts.find(p => p.id === pid);
-                            const title = prod ? prod.title : pid;
-                            const img = getProductCoverImage(prod);
-
-                            return `
-                                <div class="section-product-row">
-                                    <div style="display:flex; align-items:center; gap:8px; overflow:hidden;">
-                                        <img src="${img}">
-                                        <span class="section-product-title">${title}</span>
-                                    </div>
-                                    <div style="display:flex; gap:3px;">
-                                        <button class="row-ctrl-btn" onclick="moveProduct('${section.id}', ${pIdx}, -1)" ${pIdx === 0 ? 'disabled' : ''}>◀</button>
-                                        <button class="row-ctrl-btn" onclick="moveProduct('${section.id}', ${pIdx}, 1)" ${pIdx === productsList.length - 1 ? 'disabled' : ''}>▶</button>
-                                        <button class="row-ctrl-btn remove" onclick="removeProductFromSection('${section.id}', ${pIdx})"><i class="fa-solid fa-xmark"></i></button>
-                                    </div>
-                                </div>
-                            `;
-                        }).join("");
-                    }
-
-                    contentHtml = `
-                        <div class="form-group">
-                            <label>Editar Título de Sección</label>
-                            <input type="text" value="${section.title || ""}" oninput="updateSectionTitleLocal('${section.id}', this.value)" style="padding:6px; border-radius:6px; border:2px solid #ddd; outline:none; font-size:0.85rem; font-family:inherit;">
-                        </div>
-                        <div class="form-group">
-                            <label>Productos en la Sección (${productsList.length})</label>
-                            <div class="section-products-container">
-                                ${chipsHtml}
-                            </div>
-                        </div>
-                        ${renderProductSearch(section.id)}
-                    `;
-                } else if (section.type === "banner") {
-                    const content = section.content || { image_url: "diamond.svg", link_url: "" };
-                    
-                    contentHtml = `
-                        <div class="form-group">
-                            <label>Subir Imagen de Banner</label>
-                            <input type="file" accept="image/*" onchange="handleBannerUpload(this, '${section.id}')" style="font-size:0.8rem;">
-                        </div>
-                        <div class="banner-preview-box">
-                            <img src="${content.image_url}" id="banner-preview-${section.id}" alt="Vista previa de banner">
-                        </div>
-                        <div class="form-group">
-                            <label>Enlace del Banner (Ruta de Categoría, Ej: accesorios.html u ojos.html)</label>
-                            <input type="text" value="${content.link_url || ""}" oninput="updateBannerLinkLocal('${section.id}', this.value)" placeholder="Ej. plata.html o ojos.html" style="padding:8px; border-radius:6px; border:2px solid #ddd; outline:none; font-size:0.85rem; font-family:inherit;">
-                        </div>
-                    `;
-                }
-
-                cardDiv.innerHTML = `
-                    ${headerHtml}
-                    <div style="display:flex; flex-direction:column; gap:10px;">
-                        ${contentHtml}
-                    </div>
-                    <button class="save-btn" onclick="saveSectionChanges('${section.id}')" style="background-color: var(--color-border); margin-top:5px;">
-                        <i class="fa-solid fa-floppy-disk"></i> Guardar Cambios de Sección
-                    </button>
-                `;
-
+                cardDiv.innerHTML = buildSectionCardInnerHtml(section, index);
+                wireSectionProductDragDrop(cardDiv, section.id);
                 sectionsContainer.appendChild(cardDiv);
             });
         }
 
-        // Helpers de Búsqueda de Productos en la sección
+        // Helpers de Estilo y Edición en vivo de Secciones
+        window.toggleSectionStylePanel = function(sectionId) {
+            sectionStyleExpandedMap[sectionId] = !sectionStyleExpandedMap[sectionId];
+            rerenderSingleSectionCard(sectionId);
+        };
+
+        window.updateSectionTitleStyleProp = function(sectionId, prop, value, refreshPanel = false) {
+            const section = allSections.find(s => s.id === sectionId);
+            if (!section) return;
+            const st = ensureSectionTitleStyle(section);
+            st[prop] = value;
+            markSectionDirty(sectionId);
+
+            if (refreshPanel) {
+                rerenderSingleSectionCard(sectionId);
+            } else {
+                const previewEl = document.getElementById(`section-title-preview-${sectionId}`);
+                if (previewEl) {
+                    previewEl.innerHTML = buildAdminSectionTitlePreviewHtml(section.title, st);
+                }
+            }
+        };
+
+        window.applySectionTitlePalette = function(sectionId, color, accentColor) {
+            const section = allSections.find(s => s.id === sectionId);
+            if (!section) return;
+            const st = ensureSectionTitleStyle(section);
+            st.color = color;
+            st.accentColor = accentColor;
+            markSectionDirty(sectionId);
+
+            const cInp = document.getElementById(`st-color-${sectionId}`);
+            const aInp = document.getElementById(`st-accent-${sectionId}`);
+            if (cInp) cInp.value = color;
+            if (aInp) aInp.value = accentColor;
+
+            const previewEl = document.getElementById(`section-title-preview-${sectionId}`);
+            if (previewEl) {
+                previewEl.innerHTML = buildAdminSectionTitlePreviewHtml(section.title, st);
+            }
+        };
+
+        window.changeSectionTypeLocal = function(sectionId, newType) {
+            const section = allSections.find(s => s.id === sectionId);
+            if (!section || section.type === newType) return;
+            section.type = newType;
+            if (newType === "banner") {
+                if (!section.content || typeof section.content !== "object") section.content = {};
+                if (!section.content.image_url) section.content.image_url = "diamond.svg";
+                if (section.content.link_url === undefined) section.content.link_url = "";
+            } else {
+                if (!Array.isArray(section.product_ids)) section.product_ids = [];
+            }
+            markSectionDirty(sectionId);
+            rerenderSingleSectionCard(sectionId);
+        };
+
+        window.filterInsideSectionProducts = function(sectionId, value) {
+            sectionProductsFilterMap[sectionId] = value;
+            const idx = allSections.findIndex(s => s.id === sectionId);
+            if (idx === -1) return;
+            const card = sectionsContainer.querySelector(`.section-card[data-id="${CSS.escape(sectionId)}"]`);
+            if (!card) return;
+            const listEl = card.querySelector(".section-products-container");
+            if (!listEl) return;
+
+            const section = allSections[idx];
+            const productsList = Array.isArray(section.product_ids) ? section.product_ids : [];
+            const filterQ = normalizeSearchText(value);
+            const safeId = escapeAttr(sectionId);
+
+            const rows = [];
+            productsList.forEach((pid, pIdx) => {
+                const prod = allProducts.find(p => p.id === pid);
+                const title = prod ? prod.title : `${pid} (Producto eliminado)`;
+                const img = getProductCoverImage(prod);
+                if (filterQ && !normalizeSearchText(title + " " + pid).includes(filterQ)) return;
+                const isMissing = !prod;
+                rows.push(`
+                    <div class="section-product-row ${isMissing ? "missing-prod" : ""}" draggable="${filterQ ? "false" : "true"}" data-pidx="${pIdx}">
+                        <div style="display:flex; align-items:center; gap:8px; overflow:hidden; flex: 1;">
+                            <span style="font-size: 0.7rem; font-weight: 700; color: #999; min-width: 22px;">#${pIdx + 1}</span>
+                            <img src="${escapeAttr(img)}" loading="lazy">
+                            <div style="overflow: hidden; flex: 1;">
+                                <div class="section-product-title">${escapeAttr(title)}</div>
+                                <div style="font-size: 0.68rem; color: ${isMissing ? "#c0392b" : "#888"}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                                    ${isMissing ? "⚠️ No existe en catálogo" : escapeAttr(pid)}
+                                </div>
+                            </div>
+                        </div>
+                        <div style="display:flex; gap:3px; flex-shrink: 0;">
+                            <button type="button" class="row-ctrl-btn" onclick="moveProductToEdge('${safeId}', ${pIdx}, 'top')" ${pIdx === 0 ? "disabled" : ""} title="Mover al inicio">⏮</button>
+                            <button type="button" class="row-ctrl-btn" onclick="moveProduct('${safeId}', ${pIdx}, -1)" ${pIdx === 0 ? "disabled" : ""} title="Subir 1 lugar">▲</button>
+                            <button type="button" class="row-ctrl-btn" onclick="moveProduct('${safeId}', ${pIdx}, 1)" ${pIdx === productsList.length - 1 ? "disabled" : ""} title="Bajar 1 lugar">▼</button>
+                            <button type="button" class="row-ctrl-btn" onclick="moveProductToEdge('${safeId}', ${pIdx}, 'bottom')" ${pIdx === productsList.length - 1 ? "disabled" : ""} title="Mover al final">⏭</button>
+                            <button type="button" class="row-ctrl-btn remove" onclick="removeProductFromSection('${safeId}', ${pIdx})" title="Quitar de esta sección"><i class="fa-solid fa-xmark"></i></button>
+                        </div>
+                    </div>
+                `);
+            });
+            listEl.innerHTML = rows.length > 0
+                ? rows.join("")
+                : `<div style="text-align:center; padding:12px; color:#888; font-size:0.8rem;">Ningún producto de esta sección coincide con el filtro.</div>`;
+            wireSectionProductDragDrop(card, sectionId);
+        };
+
+        window.cleanSectionProducts = function(sectionId) {
+            const section = allSections.find(s => s.id === sectionId);
+            if (!section || !Array.isArray(section.product_ids)) return;
+            const beforeLen = section.product_ids.length;
+            const seen = new Set();
+            section.product_ids = section.product_ids.filter(pid => {
+                if (seen.has(pid)) return false;
+                if (!allProducts.some(p => p.id === pid)) return false;
+                seen.add(pid);
+                return true;
+            });
+            const removed = beforeLen - section.product_ids.length;
+            if (removed > 0) {
+                markSectionDirty(sectionId);
+                rerenderSingleSectionCard(sectionId);
+                showToast(`Se limpiaron ${removed} elemento(s) duplicado(s) o eliminado(s). Guarda la sección para aplicar.`);
+            }
+        };
+
+        // Helpers de Búsqueda de Productos en la sección (Sin límite de 8, sin sensibilidad a tildes, con todos los productos nuevos)
         function renderProductSearch(sectionId) {
+            const safeId = escapeAttr(sectionId);
             return `
-                <div class="search-product-wrapper" style="position:relative; margin-top: 10px;">
-                    <input type="text" placeholder="Buscar producto por nombre..." oninput="filterSearchProducts(this, '${sectionId}')" style="width:100%; padding:8px; border:2px solid #ddd; border-radius:8px; font-size:0.85rem; outline:none; font-family:inherit;">
-                    <div class="search-results-dropdown" id="search-results-${sectionId}" style="display:none; position:absolute; width:100%; max-height:150px; overflow-y:auto; background:white; border:2px solid var(--color-border); border-radius:8px; z-index:10; box-shadow:0 4px 10px rgba(0,0,0,0.15); margin-top:2px;"></div>
+                <div class="search-product-wrapper" style="position:relative; margin-top: 6px;">
+                    <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: stretch;">
+                        <input type="text" id="section-search-input-${safeId}" placeholder="Buscar producto por nombre, categoría, marca o ID (incluye nuevos)..." onfocus="filterSearchProducts(this, '${safeId}')" oninput="filterSearchProducts(this, '${safeId}')" style="flex: 1; min-width: 210px; padding: 9px 11px; border: 2px solid #d5d8ec; border-radius: 8px; font-size: 0.85rem; outline: none; font-family: inherit;">
+                        <button type="button" onclick="openSectionProductPicker('${safeId}')" style="background: #eef0ff; color: var(--color-border); border: 2px solid var(--color-border); border-radius: 8px; padding: 8px 14px; font-size: 0.82rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;">
+                            <i class="fa-solid fa-layer-group"></i> Explorar Catálogo (${allProducts.length})
+                        </button>
+                    </div>
+                    <div class="search-results-dropdown" id="search-results-${safeId}" style="display:none; position:relative; width:100%; max-height:280px; overflow-y:auto; background:white; border:2px solid var(--color-border); border-radius:10px; z-index:20; box-shadow:0 6px 18px rgba(0,0,0,0.14); margin-top:6px;"></div>
                 </div>
             `;
         }
 
         window.filterSearchProducts = function(input, sectionId) {
-            const query = input.value.trim().toLowerCase();
+            const rawQuery = input.value || "";
+            const query = normalizeSearchText(rawQuery);
             const dropdown = document.getElementById(`search-results-${sectionId}`);
+            if (!dropdown) return;
+
+            const section = allSections.find(s => s.id === sectionId);
+            const existingIds = new Set(Array.isArray(section?.product_ids) ? section.product_ids : []);
+            const sourceList = allProductsRecentOrder.length > 0 ? allProductsRecentOrder : allProducts;
+
+            let matches;
             if (!query) {
-                dropdown.style.display = "none";
-                return;
+                // Al enfocar sin texto, mostrar primero los 25 productos más recientes (subidos desde el panel primero)
+                matches = sourceList.slice(0, 25);
+            } else {
+                const terms = query.split(/\s+/).filter(Boolean);
+                matches = sourceList.filter(p => {
+                    const hay = getProductSearchHaystack(p);
+                    return terms.every(t => hay.includes(t));
+                });
             }
 
-            const matches = allProducts.filter(p => 
-                p.title.toLowerCase().indexOf(query) !== -1 || 
-                p.id.toLowerCase().indexOf(query) !== -1
-            ).slice(0, 8);
+            const totalMatches = matches.length;
+            const visibleMatches = matches.slice(0, 60);
+            const safeSecId = escapeAttr(sectionId);
 
-            if (matches.length === 0) {
-                dropdown.innerHTML = `<div style="padding:8px; font-size:0.8rem; color:#888; text-align:center;">No se encontraron productos</div>`;
-            } else {
-                dropdown.innerHTML = matches.map(p => `
-                    <div class="search-item-row" onclick="addProductToSection('${sectionId}', '${p.id}')" style="display:flex; align-items:center; gap:10px; padding:8px; cursor:pointer; border-bottom:1px solid #eee; transition:background-color 0.15s;">
-                        <img src="${escapeAttr(getProductCoverImage(p))}" style="width:30px; height:30px; border-radius:4px; object-fit:cover;">
-                        <div>
-                            <div style="font-size:0.85rem; font-weight:600; color:#333;">${escapeAttr(p.title)}</div>
-                            <div style="font-size:0.7rem; color:#777;">ID: ${escapeAttr(p.id)}</div>
-                        </div>
+            if (visibleMatches.length === 0) {
+                dropdown.innerHTML = `
+                    <div style="padding:12px; font-size:0.82rem; color:#888; text-align:center;">
+                        No se encontraron productos para "${escapeAttr(rawQuery)}".
+                        <button type="button" onclick="document.getElementById('search-results-${safeSecId}').style.display='none'" style="margin-left:8px; border:none; background:#eee; padding:3px 8px; border-radius:5px; cursor:pointer; font-size:0.75rem;">Cerrar</button>
                     </div>
-                `).join("");
+                `;
+            } else {
+                const headerBar = `
+                    <div style="display:flex; justify-content:space-between; align-items:center; padding:6px 10px; background:#f4f5ff; border-bottom:1px solid #dfe2ff; font-size:0.74rem; font-weight:700; color:var(--color-border); position:sticky; top:0; z-index:2;">
+                        <span>${!query ? "Productos más recientes primero" : `Mostrando ${visibleMatches.length} de ${totalMatches} resultado(s)`}</span>
+                        <button type="button" onclick="document.getElementById('search-results-${safeSecId}').style.display='none'" style="border:none; background:transparent; color:#666; cursor:pointer; font-weight:700; font-size:0.85rem;">✕</button>
+                    </div>
+                `;
+
+                dropdown.innerHTML = headerBar + visibleMatches.map(p => {
+                    const inSec = existingIds.has(p.id);
+                    const isNew = isPanelUploadedProduct(p);
+                    const meta = getProductDisplayPriceAndStock(p);
+                    return `
+                        <div class="search-item-row" onclick="addProductToSection('${safeSecId}', '${escapeAttr(p.id)}', true)" style="display:flex; align-items:center; gap:10px; padding:8px 10px; cursor:pointer; border-bottom:1px solid #eee; transition:background-color 0.15s; ${inSec ? "background:#f2fdf5;" : ""}">
+                            <img src="${escapeAttr(getProductCoverImage(p))}" style="width:36px; height:36px; border-radius:5px; object-fit:cover; flex-shrink:0;" loading="lazy">
+                            <div style="flex:1; min-width:0;">
+                                <div style="font-size:0.84rem; font-weight:700; color:#333; display:flex; align-items:center; gap:5px; flex-wrap:wrap;">
+                                    <span>${escapeAttr(p.title)}</span>
+                                    ${isNew ? `<span style="background:#e8ecff; color:var(--color-border); font-size:0.65rem; padding:1px 5px; border-radius:4px; font-weight:800;">NUEVO</span>` : ""}
+                                </div>
+                                <div style="font-size:0.71rem; color:#777;">${escapeAttr(p.category || "")}${p.subcategory ? ` › ${escapeAttr(p.subcategory)}` : ""} · ${meta.priceText} · ${meta.stockText}</div>
+                            </div>
+                            <span style="font-size:0.72rem; font-weight:700; padding:4px 8px; border-radius:6px; white-space:nowrap; ${inSec ? "background:#d5f5e3; color:#1e8449;" : "background:var(--color-border); color:white;"}">
+                                ${inSec ? "✓ Agregado" : "+ Agregar"}
+                            </span>
+                        </div>
+                    `;
+                }).join("");
             }
             dropdown.style.display = "block";
-        }
+        };
 
-        window.addProductToSection = function(sectionId, productId) {
+        window.addProductToSection = function(sectionId, productId, keepDropdownOpen = false, insertAtStart = false) {
             const section = allSections.find(s => s.id === sectionId);
             if (!section) return;
 
-            if (!section.product_ids) section.product_ids = [];
+            if (!Array.isArray(section.product_ids)) section.product_ids = [];
             if (section.product_ids.indexOf(productId) !== -1) {
                 showToast("El producto ya está en esta sección", "error");
                 return;
             }
 
-            section.product_ids.push(productId);
-            
-            const dropdown = document.getElementById(`search-results-${sectionId}`);
-            if (dropdown) dropdown.style.display = "none";
-            
-            const input = dropdown.previousElementSibling;
-            if (input) input.value = "";
+            if (insertAtStart) section.product_ids.unshift(productId);
+            else section.product_ids.push(productId);
 
-            renderSections();
-        }
+            markSectionDirty(sectionId);
+
+            // Guardar estado del buscador inline si queremos seguir agregando
+            const prevSearchVal = document.getElementById(`section-search-input-${sectionId}`)?.value || "";
+
+            rerenderSingleSectionCard(sectionId);
+            showToast("Producto agregado a la sección");
+
+            if (keepDropdownOpen) {
+                const newInp = document.getElementById(`section-search-input-${sectionId}`);
+                if (newInp) {
+                    newInp.value = prevSearchVal;
+                    filterSearchProducts(newInp, sectionId);
+                }
+            }
+        };
 
         window.moveProduct = function(sectionId, index, direction) {
             const section = allSections.find(s => s.id === sectionId);
@@ -5400,30 +6416,193 @@
             section.product_ids[index] = section.product_ids[newIndex];
             section.product_ids[newIndex] = temp;
 
-            renderSections();
-        }
+            markSectionDirty(sectionId);
+            rerenderSingleSectionCard(sectionId);
+        };
+
+        window.moveProductToEdge = function(sectionId, index, edge) {
+            const section = allSections.find(s => s.id === sectionId);
+            if (!section || !Array.isArray(section.product_ids)) return;
+            if (index < 0 || index >= section.product_ids.length) return;
+
+            const [item] = section.product_ids.splice(index, 1);
+            if (edge === "top") section.product_ids.unshift(item);
+            else section.product_ids.push(item);
+
+            markSectionDirty(sectionId);
+            rerenderSingleSectionCard(sectionId);
+        };
 
         window.removeProductFromSection = function(sectionId, index) {
             const section = allSections.find(s => s.id === sectionId);
             if (!section || !section.product_ids) return;
 
             section.product_ids.splice(index, 1);
-            renderSections();
+            markSectionDirty(sectionId);
+            rerenderSingleSectionCard(sectionId);
+        };
+
+        // Modal Explorador de Catálogo (Multi-selección para agregar productos a una sección)
+        window.openSectionProductPicker = async function(sectionId) {
+            const section = allSections.find(s => s.id === sectionId);
+            if (!section) return;
+
+            pickerContext.sectionId = sectionId;
+            pickerContext.query = "";
+            pickerContext.category = "ALL";
+            pickerContext.sort = "recent";
+
+            const titleEl = document.getElementById("picker-modal-section-title");
+            if (titleEl) titleEl.textContent = `Sección: ${section.title || section.id}`;
+            const searchEl = document.getElementById("picker-search-input");
+            if (searchEl) searchEl.value = "";
+            const sortEl = document.getElementById("picker-sort-select");
+            if (sortEl) sortEl.value = "recent";
+            const posEl = document.getElementById("picker-insert-pos");
+            if (posEl) posEl.value = pickerContext.insertPos;
+
+            document.querySelectorAll("#picker-category-chips .filter-chip").forEach(c => {
+                c.classList.toggle("active", c.dataset.category === "ALL");
+            });
+
+            document.getElementById("section-product-picker-modal").style.display = "flex";
+            renderSectionProductPickerList();
+
+            // Refrescar silenciosamente desde Supabase por si acaban de subirse productos en otra pestaña/PC
+            try {
+                await fetchAllProductsData();
+                renderSectionProductPickerList();
+            } catch (_) {}
+        };
+
+        window.closeSectionProductPicker = function() {
+            document.getElementById("section-product-picker-modal").style.display = "none";
+            pickerContext.sectionId = null;
+        };
+
+        window.setPickerCategory = function(cat, btnEl) {
+            pickerContext.category = cat;
+            document.querySelectorAll("#picker-category-chips .filter-chip").forEach(c => c.classList.remove("active"));
+            if (btnEl) btnEl.classList.add("active");
+            renderSectionProductPickerList();
+        };
+
+        window.onPickerFilterChange = function() {
+            pickerContext.query = document.getElementById("picker-search-input")?.value || "";
+            pickerContext.sort = document.getElementById("picker-sort-select")?.value || "recent";
+            pickerContext.insertPos = document.getElementById("picker-insert-pos")?.value || "end";
+            renderSectionProductPickerList();
+        };
+
+        window.toggleProductInPickerSection = function(productId) {
+            const sectionId = pickerContext.sectionId;
+            const section = allSections.find(s => s.id === sectionId);
+            if (!section) return;
+            if (!Array.isArray(section.product_ids)) section.product_ids = [];
+
+            const idx = section.product_ids.indexOf(productId);
+            if (idx !== -1) {
+                section.product_ids.splice(idx, 1);
+            } else {
+                if (pickerContext.insertPos === "start") section.product_ids.unshift(productId);
+                else section.product_ids.push(productId);
+            }
+
+            markSectionDirty(sectionId);
+            rerenderSingleSectionCard(sectionId);
+            renderSectionProductPickerList();
+        };
+
+        function renderSectionProductPickerList() {
+            const listEl = document.getElementById("picker-products-list");
+            const statsEl = document.getElementById("picker-stats-bar");
+            if (!listEl || !pickerContext.sectionId) return;
+
+            const section = allSections.find(s => s.id === pickerContext.sectionId);
+            const existingIds = new Set(Array.isArray(section?.product_ids) ? section.product_ids : []);
+
+            let baseList = pickerContext.sort === "alpha"
+                ? [...allProducts]
+                : (allProductsRecentOrder.length > 0 ? [...allProductsRecentOrder] : [...allProducts]);
+
+            if (pickerContext.sort === "panel_only") {
+                baseList = baseList.filter(isPanelUploadedProduct);
+            } else if (pickerContext.sort === "in_stock") {
+                baseList = baseList.filter(p => !getProductDisplayPriceAndStock(p).isAgotado);
+            }
+
+            if (pickerContext.category !== "ALL") {
+                baseList = baseList.filter(p => p.category === pickerContext.category);
+            }
+
+            const q = normalizeSearchText(pickerContext.query);
+            if (q) {
+                const terms = q.split(/\s+/).filter(Boolean);
+                baseList = baseList.filter(p => {
+                    const hay = getProductSearchHaystack(p);
+                    return terms.every(t => hay.includes(t));
+                });
+            }
+
+            if (statsEl) {
+                statsEl.innerHTML = `Mostrando <strong>${baseList.length}</strong> de ${allProducts.length} productos · <strong>${existingIds.size}</strong> en esta sección`;
+            }
+
+            if (baseList.length === 0) {
+                listEl.innerHTML = `<div style="text-align:center; padding:30px; color:#888; font-size:0.88rem;">No hay productos que coincidan con los filtros actuales.</div>`;
+                return;
+            }
+
+            listEl.innerHTML = baseList.map(p => {
+                const inSec = existingIds.has(p.id);
+                const isNew = isPanelUploadedProduct(p);
+                const meta = getProductDisplayPriceAndStock(p);
+                return `
+                    <div class="picker-item-row ${inSec ? "already-in" : ""}">
+                        <img src="${escapeAttr(getProductCoverImage(p))}" loading="lazy">
+                        <div style="flex:1; min-width:0;">
+                            <div style="font-size:0.86rem; font-weight:700; color:#222; display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                                <span>${escapeAttr(p.title)}</span>
+                                ${isNew ? `<span style="background:#e8ecff; color:var(--color-border); font-size:0.65rem; padding:1px 6px; border-radius:4px; font-weight:800;">NUEVO</span>` : ""}
+                            </div>
+                            <div style="font-size:0.73rem; color:#666; margin-top:2px;">
+                                ${escapeAttr(p.category || "")}${p.subcategory ? ` › ${escapeAttr(p.subcategory)}` : ""} · <strong>${meta.priceText}</strong> · <span style="color:${meta.isAgotado ? "#c0392b" : "#27ae60"}; font-weight:600;">${meta.stockText}</span>
+                            </div>
+                            <div style="font-size:0.68rem; color:#999;">ID: ${escapeAttr(p.id)}</div>
+                        </div>
+                        <button type="button" class="picker-toggle-btn ${inSec ? "added" : "add"}" onclick="toggleProductInPickerSection('${escapeAttr(p.id)}')">
+                            ${inSec ? `<i class="fa-solid fa-check"></i> Agregado` : `<i class="fa-solid fa-plus"></i> Agregar`}
+                        </button>
+                    </div>
+                `;
+            }).join("");
         }
 
-        // Guardado Local Temporal
+        // Guardado Local Temporal (sin re-renderizar ni perder el foco al escribir)
         window.updateSectionTitleLocal = function(sectionId, value) {
             const section = allSections.find(s => s.id === sectionId);
-            if (section) section.title = value.trim();
-        }
+            if (!section) return;
+            section.title = value;
+            markSectionDirty(sectionId);
+
+            const card = sectionsContainer.querySelector(`.section-card[data-id="${CSS.escape(sectionId)}"]`);
+            const h3 = card?.querySelector(".section-header-title-text");
+            if (h3) h3.textContent = value.trim() || "Sin Título";
+
+            const previewEl = document.getElementById(`section-title-preview-${sectionId}`);
+            if (previewEl) {
+                previewEl.innerHTML = buildAdminSectionTitlePreviewHtml(value, getSectionTitleStyle(section));
+            }
+        };
 
         window.updateBannerLinkLocal = function(sectionId, value) {
             const section = allSections.find(s => s.id === sectionId);
             if (section) {
-                if (!section.content) section.content = {};
+                if (!section.content || typeof section.content !== "object") section.content = {};
                 section.content.link_url = value.trim();
+                markSectionDirty(sectionId);
             }
-        }
+        };
 
         // Subida de Banners a Storage
         window.handleBannerUpload = async function(fileInput, sectionId) {
@@ -5433,7 +6612,7 @@
             showToast("Subiendo imagen de banner...", "success");
             
             try {
-                const fileExt = file.name.split('.').pop();
+                const fileExt = (file.name.split('.').pop() || "jpg").replace(/[^a-zA-Z0-9]/g, "");
                 const fileName = `banner_${sectionId}_${Date.now()}.${fileExt}`;
                 const filePath = `banners/${fileName}`;
                 
@@ -5449,60 +6628,82 @@
 
                 const section = allSections.find(s => s.id === sectionId);
                 if (section) {
-                    if (!section.content) section.content = {};
+                    if (!section.content || typeof section.content !== "object") section.content = {};
                     section.content.image_url = publicUrl;
-                    
-                    renderSections();
+                    markSectionDirty(sectionId);
+                    rerenderSingleSectionCard(sectionId);
                     showToast("Banner cargado. Guarda la sección para publicar.");
                 }
             } catch (e) {
                 showToast("Error al subir imagen: " + e.message, "error");
             }
-        }
+        };
 
         // Guardar Cambios de Sección en la Base de Datos
         window.saveSectionChanges = async function(sectionId) {
             const section = allSections.find(s => s.id === sectionId);
             if (!section) return;
 
-            const card = document.querySelector(`.section-card[data-id="${sectionId}"]`);
-            const saveBtn = card.querySelector(".save-btn");
-            const originalHtml = saveBtn.innerHTML;
+            const card = sectionsContainer.querySelector(`.section-card[data-id="${CSS.escape(sectionId)}"]`);
+            const saveBtn = card?.querySelector(".save-btn");
+            const originalHtml = saveBtn ? saveBtn.innerHTML : "";
 
-            saveBtn.disabled = true;
-            saveBtn.className = "save-btn saving";
-            saveBtn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Guardando...`;
+            if (saveBtn) {
+                saveBtn.disabled = true;
+                saveBtn.className = "save-btn saving";
+                saveBtn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Guardando...`;
+            }
 
             try {
+                const cleanTitle = (section.title || "").trim();
+                section.title = cleanTitle;
+
+                const payload = {
+                    title: cleanTitle,
+                    type: section.type,
+                    product_ids: section.type === "banner" ? null : (Array.isArray(section.product_ids) ? section.product_ids : []),
+                    content: section.content || null
+                };
+
                 const { error } = await window.supabaseClient
                     .from("homepage_sections")
-                    .update({
-                        title: section.title,
-                        product_ids: section.product_ids,
-                        content: section.content
-                    })
+                    .update(payload)
                     .eq("id", sectionId);
 
                 if (error) throw error;
 
-                saveBtn.className = "save-btn success";
-                saveBtn.innerHTML = `<i class="fa-solid fa-circle-check"></i> ¡Guardado!`;
-                showToast("Sección guardada correctamente");
+                dirtySections.delete(sectionId);
+                updateUnsavedWarning();
+                if (card) {
+                    card.classList.remove("is-dirty");
+                    const badge = card.querySelector(".section-unsaved-badge");
+                    if (badge) badge.style.display = "none";
+                }
+
+                if (saveBtn) {
+                    saveBtn.className = "save-btn success";
+                    saveBtn.innerHTML = `<i class="fa-solid fa-circle-check"></i> ¡Guardado!`;
+                }
+                showToast("Sección guardada correctamente en la portada");
 
                 setTimeout(() => {
-                    saveBtn.disabled = false;
-                    saveBtn.className = "save-btn";
-                    saveBtn.innerHTML = originalHtml;
+                    if (saveBtn) {
+                        saveBtn.disabled = false;
+                        saveBtn.className = "save-btn";
+                        saveBtn.innerHTML = originalHtml;
+                    }
                 }, 1500);
             } catch (e) {
                 showToast("Error al guardar: " + e.message, "error");
-                saveBtn.disabled = false;
-                saveBtn.className = "save-btn";
-                saveBtn.innerHTML = originalHtml;
+                if (saveBtn) {
+                    saveBtn.disabled = false;
+                    saveBtn.className = "save-btn";
+                    saveBtn.innerHTML = originalHtml;
+                }
             }
-        }
+        };
 
-        // Orden de Secciones (Subir y Bajar)
+        // Orden de Secciones (Subir y Bajar con normalización de posiciones)
         window.moveSection = async function(sectionId, direction) {
             const index = allSections.findIndex(s => s.id === sectionId);
             if (index === -1) return;
@@ -5510,29 +6711,26 @@
             const newIndex = index + direction;
             if (newIndex < 0 || newIndex >= allSections.length) return;
 
-            const current = allSections[index];
-            const target = allSections[newIndex];
-
-            // Intercambiar posición local
-            const tempPos = current.position;
-            current.position = target.position;
-            target.position = tempPos;
-
-            allSections[index] = target;
-            allSections[newIndex] = current;
+            const [moved] = allSections.splice(index, 1);
+            allSections.splice(newIndex, 0, moved);
+            allSections.forEach((sec, idx) => { sec.position = idx + 1; });
 
             renderSections();
 
             try {
-                await Promise.all([
-                    window.supabaseClient.from("homepage_sections").update({ position: current.position }).eq("id", current.id),
-                    window.supabaseClient.from("homepage_sections").update({ position: target.position }).eq("id", target.id)
-                ]);
+                await Promise.all(
+                    allSections.map(sec =>
+                        window.supabaseClient
+                            .from("homepage_sections")
+                            .update({ position: sec.position })
+                            .eq("id", sec.id)
+                    )
+                );
                 showToast("Orden de secciones guardado.");
             } catch (e) {
                 showToast("Error al ordenar en servidor: " + e.message, "error");
             }
-        }
+        };
 
         // Eliminar Sección
         window.deleteSection = async function(sectionId) {
@@ -5546,24 +6744,45 @@
 
                 if (error) throw error;
 
+                dirtySections.delete(sectionId);
+                updateUnsavedWarning();
                 showToast("Sección eliminada");
                 loadHomepageSections();
             } catch (e) {
                 showToast("Fallo al eliminar: " + e.message, "error");
             }
-        }
+        };
 
         // Agregar Nueva Sección
         window.addNewSection = async function() {
             const titleInput = document.getElementById("new-section-title");
             const typeSelect = document.getElementById("new-section-type");
+            const presetSelect = document.getElementById("new-section-preset");
+            const iconSelect = document.getElementById("new-section-icon");
 
             const title = titleInput.value.trim();
             const type = typeSelect.value;
+            const preset = presetSelect ? presetSelect.value : "classic";
+            const icon = iconSelect ? iconSelect.value : "none";
 
             const newId = `${type}-${Date.now()}`;
-            const maxPos = allSections.length > 0 ? Math.max(...allSections.map(s => s.position)) : 0;
+            const maxPos = allSections.length > 0 ? Math.max(...allSections.map(s => Number(s.position) || 0)) : 0;
             const newPos = maxPos + 1;
+
+            const titleStyle = {
+                preset,
+                font: "montserrat",
+                color: "#4648bb",
+                accentColor: "#84BAF8",
+                size: "md",
+                uppercase: false,
+                icon,
+                showTitle: type !== "banner"
+            };
+
+            const contentObj = type === "banner"
+                ? { image_url: "diamond.svg", link_url: "", title_style: titleStyle }
+                : { title_style: titleStyle };
 
             try {
                 const { error } = await window.supabaseClient
@@ -5573,7 +6792,7 @@
                         type,
                         title: title || (type === "slider" ? "Destacados" : (type === "grid" ? "Colección" : "Promoción")),
                         product_ids: type === "banner" ? null : [],
-                        content: type === "banner" ? { image_url: "diamond.svg", link_url: "" } : null,
+                        content: contentObj,
                         position: newPos
                     });
 
@@ -5581,11 +6800,14 @@
 
                 showToast("Sección agregada con éxito");
                 titleInput.value = "";
+                if (presetSelect) presetSelect.value = "classic";
+                if (iconSelect) iconSelect.value = "none";
+                updateNewSectionTitlePreview();
                 loadHomepageSections();
             } catch (e) {
                 showToast("Fallo al agregar sección: " + e.message, "error");
             }
-        }
+        };
 
         // Buscar y Filtrar
         searchInput.addEventListener("input", (e) => {
@@ -5606,6 +6828,14 @@
 
         window.addEventListener("DOMContentLoaded", () => {
             setTimeout(checkSession, 300);
+        });
+
+        document.addEventListener("click", (e) => {
+            if (!e.target.closest(".search-product-wrapper")) {
+                document.querySelectorAll(".search-results-dropdown").forEach(dd => {
+                    dd.style.display = "none";
+                });
+            }
         });
     </script>
 
@@ -5735,15 +6965,70 @@
         </div>
     </div>
 
+    <!-- Modal Explorador / Selector de Productos para Secciones de Portada -->
+    <div id="section-product-picker-modal" class="modal-overlay" style="display: none; z-index: 10030;">
+        <div class="modal-card section-picker-modal-card">
+            <div class="modal-header">
+                <div>
+                    <h3><i class="fa-solid fa-layer-group" style="color: var(--color-border);"></i> Agregar Productos a Sección</h3>
+                    <div id="picker-modal-section-title" style="font-size: 0.8rem; color: #666; font-weight: 600; margin-top: 2px;"></div>
+                </div>
+                <button type="button" class="modal-close-btn" onclick="closeSectionProductPicker()">&times;</button>
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 12px;">
+                <input type="text" id="picker-search-input" oninput="onPickerFilterChange()" placeholder="Buscar por nombre, categoría, marca, variante o ID..." style="width: 100%; padding: 10px 12px; border: 2px solid #d5d8ec; border-radius: 9px; font-size: 0.88rem; outline: none; font-family: inherit;">
+
+                <div class="filters-row" id="picker-category-chips" style="margin: 0;">
+                    <div class="filter-chip active" data-category="ALL" onclick="setPickerCategory('ALL', this)">Todos</div>
+                    <div class="filter-chip" data-category="Bisuteria" onclick="setPickerCategory('Bisuteria', this)">Bisutería</div>
+                    <div class="filter-chip" data-category="PlataEsterlina" onclick="setPickerCategory('PlataEsterlina', this)">Plata Esterlina</div>
+                    <div class="filter-chip" data-category="Maquillaje" onclick="setPickerCategory('Maquillaje', this)">Maquillaje</div>
+                    <div class="filter-chip" data-category="Accesorios" onclick="setPickerCategory('Accesorios', this)">Accesorios</div>
+                </div>
+
+                <div class="form-row" style="gap: 8px;">
+                    <div class="form-group" style="flex: 1.3;">
+                        <label style="font-size: 0.75rem;">Ordenar / Filtrar</label>
+                        <select id="picker-sort-select" onchange="onPickerFilterChange()" style="padding: 7px 9px; border-radius: 8px; border: 2px solid #ddd; font-size: 0.82rem; font-family: inherit;">
+                            <option value="recent">Más recientes primero (Recomendado)</option>
+                            <option value="panel_only">Solo productos nuevos (subidos del panel)</option>
+                            <option value="alpha">Orden alfabético (A - Z)</option>
+                            <option value="in_stock">Solo con stock disponible</option>
+                        </select>
+                    </div>
+                    <div class="form-group" style="flex: 1;">
+                        <label style="font-size: 0.75rem;">Posición al agregar</label>
+                        <select id="picker-insert-pos" onchange="onPickerFilterChange()" style="padding: 7px 9px; border-radius: 8px; border: 2px solid #ddd; font-size: 0.82rem; font-family: inherit;">
+                            <option value="end">Al final de la sección</option>
+                            <option value="start">Al principio (#1)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div id="picker-stats-bar" style="font-size: 0.78rem; color: #555; padding: 0 2px;"></div>
+
+                <div id="picker-products-list" class="picker-list-scroll"></div>
+            </div>
+
+            <div class="modal-footer" style="display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 14px; flex-wrap: wrap;">
+                <span style="font-size: 0.75rem; color: #777;">Recuerda pulsar <strong>"Guardar Cambios de Sección"</strong> al terminar.</span>
+                <button type="button" onclick="closeSectionProductPicker()" style="padding: 10px 20px; border-radius: 8px; border: none; background: var(--color-border); color: white; cursor: pointer; font-weight: 700;">
+                    Listo
+                </button>
+            </div>
+        </div>
+    </div>
+
     <!-- Barra flotante de advertencia: cambios sin guardar -->
     <div id="unsaved-warning-bar" class="unsaved-warning-bar" style="display: none;">
         <i class="fa-solid fa-triangle-exclamation" style="font-size: 1.3rem; color: #ffeb3b;"></i>
         <div>
             <div style="font-weight: 700; font-size: 0.9rem;">
-                Tienes <span id="unsaved-count">0</span> producto(s) editado(s) o nuevo(s) sin guardar ni dejar en borrador.
+                Tienes <span id="unsaved-count">0</span> cambio(s) en productos o secciones sin guardar.
             </div>
             <div style="font-size: 0.78rem; opacity: 0.9;">
-                Debes guardarlos directo o dejarlos en un borrador antes de salir de la página.
+                Guarda tus cambios o déjalos en borrador antes de salir de la página.
             </div>
         </div>
     </div>
