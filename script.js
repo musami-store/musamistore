@@ -420,15 +420,55 @@ function sanitizeAllProductsAgotado() {
     }
 }
 
+function decodeProductOfferAndDesc(description, explicitOldPrice) {
+    let text = typeof description === "string" ? description : "";
+    let oldPrice = (explicitOldPrice !== undefined && explicitOldPrice !== null && Number(explicitOldPrice) > 0)
+        ? Number(explicitOldPrice)
+        : null;
+
+    const match = text.match(/\s*\[\[OFERTA:(\d+(?:\.\d+)?)\]\]\s*$/i);
+    if (match) {
+        const parsed = Number(match[1]);
+        if (!oldPrice && parsed > 0) oldPrice = parsed;
+        text = text.replace(/\s*\[\[OFERTA:\d+(?:\.\d+)?\]\]\s*$/i, "").trim();
+    }
+
+    return { cleanDescription: text || null, oldPrice };
+}
+
+function getOfferDiscountPercent(price, oldPrice) {
+    const p = Number(price);
+    const op = Number(oldPrice);
+    if (!op || isNaN(op) || isNaN(p) || op <= p || p < 0) return 0;
+    return Math.round(((op - p) / op) * 100);
+}
+
+function buildOfferBadgeHtml(price, oldPrice) {
+    const pct = getOfferDiscountPercent(price, oldPrice);
+    if (pct <= 0) return "";
+    return `<span class="offer-badge"><i class="fa-solid fa-tag"></i> OFERTA -${pct}%</span>`;
+}
+
+function buildPriceContentHtml(price, oldPrice) {
+    const p = Number(price) || 0;
+    const op = Number(oldPrice);
+    if (op && !isNaN(op) && op > p) {
+        return `<span class="price-old">$${op.toLocaleString("es-CL")}</span><span class="price-new">$${p.toLocaleString("es-CL")}</span>`;
+    }
+    return `$${p.toLocaleString("es-CL")}`;
+}
+
 function renderProductCard(card, product){
     const sortedVariants = product.variants ? getSortedVariantEntries(product) : [];
     let activeVariant = sortedVariants.length > 0 ? sortedVariants[0][0] : null;
     const data = activeVariant ? product.variants[activeVariant] : product;
+    const hasOffer = getOfferDiscountPercent(data.price, data.old_price) > 0;
 
     card.innerHTML = `
         <div class="product-slider">
+            ${buildOfferBadgeHtml(data.price, data.old_price)}
             <div class="slider-track">
-                ${data.images.map(img=>`<img src="${img}" loading="lazy" decoding="async">`).join("")}
+                ${(data.images || []).map(img=>`<img src="${img}" loading="lazy" decoding="async">`).join("")}
             </div>
             <button class="slider-btn prev"><i class="fa-solid fa-chevron-left"></i></button>
             <button class="slider-btn next"><i class="fa-solid fa-chevron-right"></i></button>
@@ -444,7 +484,7 @@ function renderProductCard(card, product){
             <select class="variant-selector">
                 ${sortedVariants.map(([k,v])=>`<option value="${k}">${v.label}</option>`).join("")}
             </select>` : ""}
-        <p class="product-price">$${data.price.toLocaleString("es-CL")}</p>
+        <p class="product-price ${hasOffer ? "has-offer" : ""}">${buildPriceContentHtml(data.price, data.old_price)}</p>
         <div class="product-actions">
             <div class="quantity-selector">
                 <button class="qty-minus">-</button>
@@ -478,14 +518,24 @@ function renderProductCard(card, product){
 function initVariantSelector(card, product){
     const select = card.querySelector(".variant-selector");
     const priceEl = card.querySelector(".product-price");
+    const slider = card.querySelector(".product-slider");
     const track = card.querySelector(".slider-track");
 
     if(!select) return;
 
     select.addEventListener("change", ()=>{
         const variant = product.variants[select.value];
-        priceEl.textContent = `$${variant.price.toLocaleString("es-CL")}`;
-        track.innerHTML = variant.images.map(img=>`<img src="${img}" loading="lazy" decoding="async">`).join("");
+        const hasOffer = getOfferDiscountPercent(variant.price, variant.old_price) > 0;
+        priceEl.classList.toggle("has-offer", hasOffer);
+        priceEl.innerHTML = buildPriceContentHtml(variant.price, variant.old_price);
+
+        // Actualizar etiqueta OFERTA sobre la imagen según la variante elegida
+        slider?.querySelector(".offer-badge")?.remove();
+        if (hasOffer && slider) {
+            slider.insertAdjacentHTML("afterbegin", buildOfferBadgeHtml(variant.price, variant.old_price));
+        }
+
+        track.innerHTML = (variant.images || []).map(img=>`<img src="${img}" loading="lazy" decoding="async">`).join("");
         track.style.transform="translateX(0)";
         initLightboxTrigger(card);
     });
@@ -637,6 +687,8 @@ async function initSupabase() {
                     let variants = row.variants;
                     const stock = Number(row.stock);
 
+                    const { cleanDescription, oldPrice } = decodeProductOfferAndDesc(row.description, row.old_price);
+
                     if (!variants) {
                         title = formatAgotadoText(title, stock);
                     } else if (typeof variants === "object") {
@@ -646,6 +698,9 @@ async function initSupabase() {
                                     ? Number(variants[vKey].stock) 
                                     : 1;
                                 variants[vKey].label = formatAgotadoText(variants[vKey].label, vStock);
+                                if (variants[vKey].old_price !== undefined && variants[vKey].old_price !== null) {
+                                    variants[vKey].old_price = Number(variants[vKey].old_price) || null;
+                                }
                             }
                         }
                     }
@@ -656,10 +711,11 @@ async function initSupabase() {
                         subcategory: row.subcategory,
                         brand: row.brand,
                         price: Number(row.price),
+                        old_price: oldPrice,
                         images: row.images,
                         stock: stock,
                         variants: variants,
-                        description: row.description
+                        description: cleanDescription
                     };
                 });
                 window.__supabaseSynced = true;
@@ -874,8 +930,195 @@ function renderAllCardsAndLayout() {
         renderCategory();
     }
 
+    attachSortControlsToAllSections();
     updateFavoritesCount();
 }
+
+/* =========================
+   ORDENAMIENTO DE PRODUCTOS POR SECCIÓN
+   ========================= */
+const SECTION_SORT_OPTIONS = [
+    { id: "default", label: "Orden original", icon: "fa-list-ul" },
+    { id: "price-asc", label: "Precio: menor a mayor", icon: "fa-arrow-up-1-9" },
+    { id: "price-desc", label: "Precio: mayor a menor", icon: "fa-arrow-down-9-1" },
+    { id: "offers-first", label: "En oferta primero", icon: "fa-tag" },
+    { id: "available-first", label: "Disponibles primero", icon: "fa-circle-check" },
+    { id: "name-asc", label: "Nombre: A - Z", icon: "fa-arrow-down-a-z" },
+    { id: "name-desc", label: "Nombre: Z - A", icon: "fa-arrow-down-z-a" }
+];
+
+function getCardSortMetrics(card) {
+    const id = card.dataset.id;
+    const p = PRODUCTS[id];
+    const origIndex = Number(card.dataset.origIndex || 0);
+    if (!p) {
+        return { origIndex, price: 0, maxDiscount: 0, available: 0, title: "" };
+    }
+
+    let price = Number(p.price) || 0;
+    let maxDiscount = getOfferDiscountPercent(p.price, p.old_price);
+    let available = Number(p.stock) > 0 ? 1 : 0;
+
+    if (p.variants && typeof p.variants === "object" && Object.keys(p.variants).length > 0) {
+        const entries = getSortedVariantEntries(p);
+        const availEntries = entries.filter(([, v]) => Number(v.stock) > 0);
+        const refEntries = availEntries.length > 0 ? availEntries : entries;
+        const prices = refEntries.map(([, v]) => Number(v.price)).filter(n => !isNaN(n));
+        price = prices.length > 0 ? Math.min(...prices) : 0;
+        available = availEntries.length > 0 ? 1 : 0;
+        maxDiscount = Math.max(0, ...entries.map(([, v]) => getOfferDiscountPercent(v.price, v.old_price)));
+    }
+
+    const cleanTitle = (p.title || "").replace(/(\s*-\s*AGOTADO)+\s*$/i, "").trim().toLowerCase();
+    return { origIndex, price, maxDiscount, available, title: cleanTitle };
+}
+
+function sortProductContainer(container, sortId) {
+    if (!container) return;
+    const cards = Array.from(container.querySelectorAll(":scope > .product-card"));
+    if (cards.length < 2) return;
+
+    cards.forEach((c, idx) => {
+        if (c.dataset.origIndex === undefined) c.dataset.origIndex = String(idx);
+    });
+
+    const enriched = cards.map(card => ({ card, m: getCardSortMetrics(card) }));
+
+    enriched.sort((a, b) => {
+        switch (sortId) {
+            case "price-asc":
+                return (a.m.price - b.m.price) || (a.m.origIndex - b.m.origIndex);
+            case "price-desc":
+                return (b.m.price - a.m.price) || (a.m.origIndex - b.m.origIndex);
+            case "offers-first":
+                return (b.m.maxDiscount - a.m.maxDiscount) || (a.m.price - b.m.price) || (a.m.origIndex - b.m.origIndex);
+            case "available-first":
+                return (b.m.available - a.m.available) || (a.m.origIndex - b.m.origIndex);
+            case "name-asc":
+                return a.m.title.localeCompare(b.m.title, "es") || (a.m.origIndex - b.m.origIndex);
+            case "name-desc":
+                return b.m.title.localeCompare(a.m.title, "es") || (a.m.origIndex - b.m.origIndex);
+            default:
+                return a.m.origIndex - b.m.origIndex;
+        }
+    });
+
+    const frag = document.createDocumentFragment();
+    enriched.forEach(item => frag.appendChild(item.card));
+    container.appendChild(frag);
+    container.dataset.activeSort = sortId;
+
+    if (container.classList.contains("product-slider-track")) {
+        container.scrollTo({ left: 0, behavior: "smooth" });
+    }
+}
+
+function createSectionSortBar(targetContainer) {
+    const activeSort = targetContainer.dataset.activeSort || "default";
+    const activeOpt = SECTION_SORT_OPTIONS.find(o => o.id === activeSort) || SECTION_SORT_OPTIONS[0];
+
+    const bar = document.createElement("div");
+    bar.className = "section-sort-bar";
+    bar.innerHTML = `
+        <div class="sort-dropdown-wrapper">
+            <button type="button" class="sort-dropdown-btn ${activeSort !== "default" ? "is-sorted" : ""}" aria-haspopup="listbox" aria-expanded="false">
+                <i class="fa-solid fa-arrow-up-wide-short"></i>
+                <span>Ordenar: <strong class="sort-current-label">${activeOpt.label}</strong></span>
+                <i class="fa-solid fa-chevron-down sort-chevron"></i>
+            </button>
+            <div class="sort-dropdown-menu" role="listbox">
+                ${SECTION_SORT_OPTIONS.map(opt => `
+                    <button type="button" class="sort-option-btn ${opt.id === activeSort ? "active" : ""}" data-sort="${opt.id}" role="option">
+                        <span><i class="fa-solid ${opt.icon}" style="width:16px; text-align:center; margin-right:6px; opacity:0.8;"></i>${opt.label}</span>
+                        ${opt.id === activeSort ? `<i class="fa-solid fa-check"></i>` : ""}
+                    </button>
+                `).join("")}
+            </div>
+        </div>
+    `;
+
+    const wrapper = bar.querySelector(".sort-dropdown-wrapper");
+    const btn = bar.querySelector(".sort-dropdown-btn");
+    const labelEl = bar.querySelector(".sort-current-label");
+    const menu = bar.querySelector(".sort-dropdown-menu");
+
+    btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const wasOpen = wrapper.classList.contains("open");
+        document.querySelectorAll(".sort-dropdown-wrapper.open").forEach(w => {
+            w.classList.remove("open");
+            w.querySelector(".sort-dropdown-btn")?.setAttribute("aria-expanded", "false");
+        });
+        if (!wasOpen) {
+            wrapper.classList.add("open");
+            btn.setAttribute("aria-expanded", "true");
+        }
+    });
+
+    menu.addEventListener("click", (e) => {
+        const optBtn = e.target.closest(".sort-option-btn");
+        if (!optBtn) return;
+        e.stopPropagation();
+        const sortId = optBtn.dataset.sort;
+        const optDef = SECTION_SORT_OPTIONS.find(o => o.id === sortId) || SECTION_SORT_OPTIONS[0];
+
+        sortProductContainer(targetContainer, sortId);
+        labelEl.textContent = optDef.label;
+        btn.classList.toggle("is-sorted", sortId !== "default");
+
+        menu.querySelectorAll(".sort-option-btn").forEach(b => {
+            const isAct = b.dataset.sort === sortId;
+            b.classList.toggle("active", isAct);
+            b.querySelector(".fa-check")?.remove();
+            if (isAct) b.insertAdjacentHTML("beforeend", `<i class="fa-solid fa-check"></i>`);
+        });
+
+        wrapper.classList.remove("open");
+        btn.setAttribute("aria-expanded", "false");
+    });
+
+    return bar;
+}
+
+function attachSortControlsToAllSections() {
+    if (document.body.classList.contains("cart-page")) return;
+
+    // Quitar barras anteriores para evitar duplicados tras recarga asíncrona de Supabase
+    document.querySelectorAll(".section-sort-bar").forEach(el => el.remove());
+
+    // 1. Sliders (index.html)
+    document.querySelectorAll(".product-slider-section").forEach(sec => {
+        const track = sec.querySelector(".product-slider-track");
+        const sliderContainer = sec.querySelector(".product-slider-container");
+        if (!track || !sliderContainer) return;
+
+        const cards = Array.from(track.querySelectorAll(":scope > .product-card"));
+        if (cards.length < 2) return;
+        cards.forEach((c, idx) => { c.dataset.origIndex = String(idx); });
+
+        const bar = createSectionSortBar(track);
+        sec.insertBefore(bar, sliderContainer);
+    });
+
+    // 2. Cuadrículas (.product-grid en index.html, bisuteria, plata, maquillaje, accesorios, subcategorías, favoritos)
+    document.querySelectorAll(".product-grid").forEach(grid => {
+        const cards = Array.from(grid.querySelectorAll(":scope > .product-card"));
+        if (cards.length < 2) return;
+        cards.forEach((c, idx) => { c.dataset.origIndex = String(idx); });
+
+        const bar = createSectionSortBar(grid);
+        grid.parentNode.insertBefore(bar, grid);
+    });
+}
+
+document.addEventListener("click", (e) => {
+    if (!e.target.closest(".sort-dropdown-wrapper")) {
+        document.querySelectorAll(".sort-dropdown-wrapper.open").forEach(w => {
+            w.classList.remove("open");
+            w.querySelector(".sort-dropdown-btn")?.setAttribute("aria-expanded", "false");
+        });
+    }
+});
 
 document.addEventListener("DOMContentLoaded", () => {
     // 1. Renderizado INSTANTÁNEO garantizado (0 milisegundos de espera)
