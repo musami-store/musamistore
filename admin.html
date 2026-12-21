@@ -2187,6 +2187,14 @@
                     <div class="filter-chip" data-category="Maquillaje">Maquillaje</div>
                     <div class="filter-chip" data-category="Accesorios">Accesorios</div>
                 </div>
+
+                <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; border-top: 1px solid #eef0f8; padding-top: 8px;">
+                    <span style="font-size: 0.75rem; font-weight: 700; color: #666; white-space: nowrap;"><i class="fa-solid fa-tags"></i> Subcategoría:</span>
+                    <div class="filters-row" id="subcategories-chips" style="flex: 1; padding-bottom: 2px;">
+                        <!-- Dinámico según categoría -->
+                    </div>
+                    <span id="catalog-filter-count" style="font-size: 0.75rem; font-weight: 700; color: var(--color-border); white-space: nowrap;"></span>
+                </div>
             </div>
 
             <!-- Lista de Productos -->
@@ -2340,6 +2348,7 @@
         let filteredProducts = [];
         let allSections = [];
         let activeCategory = "ALL";
+        let activeSubcategory = "ALL";
         let searchQuery = "";
 
         // Estado de Borradores y Cambios sin guardar
@@ -2373,6 +2382,8 @@
         
         const searchInput = document.getElementById("search-input");
         const categoriesChips = document.getElementById("categories-chips");
+        const subcategoriesChips = document.getElementById("subcategories-chips");
+        const catalogFilterCount = document.getElementById("catalog-filter-count");
         const productsContainer = document.getElementById("products-list-container");
         const sectionsContainer = document.getElementById("sections-list-container");
 
@@ -3227,6 +3238,7 @@
             
             try {
                 await fetchAllProductsData();
+                renderSubcategoryFilterChips();
                 applyFilters();
                 updateDraftsBadge();
             } catch (err) {
@@ -3238,18 +3250,70 @@
             }
         }
 
+        function renderSubcategoryFilterChips() {
+            if (!subcategoriesChips) return;
+
+            let subs = [];
+            if (activeCategory === "ALL") {
+                const seen = new Set();
+                Object.values(SUBCATEGORIES_MAP).forEach(list => {
+                    list.forEach(s => {
+                        if (!seen.has(s)) {
+                            seen.add(s);
+                            subs.push(s);
+                        }
+                    });
+                });
+                allProducts.forEach(p => {
+                    if (p.subcategory && !seen.has(p.subcategory)) {
+                        seen.add(p.subcategory);
+                        subs.push(p.subcategory);
+                    }
+                });
+            } else {
+                const seen = new Set();
+                (SUBCATEGORIES_MAP[activeCategory] || []).forEach(s => {
+                    seen.add(s);
+                    subs.push(s);
+                });
+                allProducts.forEach(p => {
+                    if (p.category === activeCategory && p.subcategory && !seen.has(p.subcategory)) {
+                        seen.add(p.subcategory);
+                        subs.push(p.subcategory);
+                    }
+                });
+            }
+
+            if (activeSubcategory !== "ALL" && !subs.includes(activeSubcategory)) {
+                activeSubcategory = "ALL";
+            }
+
+            subcategoriesChips.innerHTML = `
+                <div class="filter-chip ${activeSubcategory === "ALL" ? "active" : ""}" data-subcategory="ALL">Todas</div>
+                ${subs.map(s => `
+                    <div class="filter-chip ${activeSubcategory === s ? "active" : ""}" data-subcategory="${escapeAttr(s)}">${escapeAttr(s)}</div>
+                `).join("")}
+            `;
+        }
+
         // Filtrar y Renderizar Catálogo
         function applyFilters() {
             const q = normalizeSearchText(searchQuery);
+            const activeSubNorm = normalizeSearchText(activeSubcategory);
             filteredProducts = allProducts.filter(p => {
                 const matchesCategory = (activeCategory === "ALL" || p.category === activeCategory);
+                const matchesSubcategory = (activeSubcategory === "ALL" || normalizeSearchText(p.subcategory || "") === activeSubNorm);
                 const matchesSearch = !q || 
                     normalizeSearchText(p.title).includes(q) || 
                     normalizeSearchText(p.id).includes(q) ||
+                    (p.subcategory && normalizeSearchText(p.subcategory).includes(q)) ||
                     (p.brand && normalizeSearchText(p.brand).includes(q));
                 
-                return matchesCategory && matchesSearch;
+                return matchesCategory && matchesSubcategory && matchesSearch;
             });
+            if (catalogFilterCount) {
+                catalogFilterCount.textContent = `${filteredProducts.length} de ${allProducts.length}`;
+            }
             renderProducts();
         }
 
@@ -7592,6 +7656,18 @@
             chip.classList.add("active");
 
             activeCategory = chip.dataset.category;
+            renderSubcategoryFilterChips();
+            applyFilters();
+        });
+
+        subcategoriesChips?.addEventListener("click", (e) => {
+            const chip = e.target.closest(".filter-chip");
+            if (!chip) return;
+
+            subcategoriesChips.querySelectorAll(".filter-chip").forEach(c => c.classList.remove("active"));
+            chip.classList.add("active");
+
+            activeSubcategory = chip.dataset.subcategory;
             applyFilters();
         });
 
