@@ -317,6 +317,35 @@
             border-color: var(--color-border);
         }
 
+        .filter-chip.offer-chip {
+            background: #fff0f3;
+            color: #be123c;
+            border-color: #fda4af;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .filter-chip.offer-chip.active {
+            background: linear-gradient(135deg, #ff3b5c 0%, #e11d48 100%);
+            color: white;
+            border-color: #e11d48;
+            box-shadow: 0 3px 10px rgba(225, 29, 72, 0.25);
+        }
+
+        .section-quick-filters {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            margin-bottom: 7px;
+            align-items: center;
+        }
+
+        .section-quick-filters .filter-chip {
+            padding: 4px 10px;
+            font-size: 0.74rem;
+        }
+
         /* Lista de Productos y Secciones */
         .products-list, .sections-list {
             display: flex;
@@ -6164,10 +6193,12 @@
 
         const sectionProductsFilterMap = {};
         const sectionStyleExpandedMap = {};
+        const sectionQuickFilterMap = {};
         let pickerContext = {
             sectionId: null,
             query: "",
             category: "ALL",
+            onlyOffers: false,
             sort: "recent",
             insertPos: "end"
         };
@@ -6954,11 +6985,36 @@
             }
         };
 
-        // Helpers de Búsqueda de Productos en la sección (Sin límite de 8, sin sensibilidad a tildes, con todos los productos nuevos)
+        // Helpers de Búsqueda de Productos en la sección (Con filtros por categoría y oferta, sin límite de 8 y sin sensibilidad a tildes)
+        function getSectionQuickFilter(sectionId) {
+            if (!sectionQuickFilterMap[sectionId]) {
+                sectionQuickFilterMap[sectionId] = { category: "ALL", onlyOffers: false };
+            }
+            return sectionQuickFilterMap[sectionId];
+        }
+
         function renderProductSearch(sectionId) {
             const safeId = escapeAttr(sectionId);
+            const qf = getSectionQuickFilter(sectionId);
+            const cats = [
+                { id: "ALL", label: "Todos" },
+                { id: "Bisuteria", label: "Bisutería" },
+                { id: "PlataEsterlina", label: "Plata Esterlina" },
+                { id: "Maquillaje", label: "Maquillaje" },
+                { id: "Accesorios", label: "Accesorios" }
+            ];
+
             return `
                 <div class="search-product-wrapper" style="position:relative; margin-top: 6px;">
+                    <div class="section-quick-filters" id="section-quick-filters-${safeId}">
+                        <span style="font-size: 0.72rem; font-weight: 700; color: #666; margin-right: 2px;"><i class="fa-solid fa-filter"></i> Filtrar:</span>
+                        ${cats.map(c => `
+                            <button type="button" class="filter-chip ${qf.category === c.id ? "active" : ""}" data-cat="${c.id}" onclick="setQuickSearchCategory('${safeId}', '${c.id}')">${c.label}</button>
+                        `).join("")}
+                        <button type="button" class="filter-chip offer-chip ${qf.onlyOffers ? "active" : ""}" data-offer-chip="1" onclick="toggleQuickSearchOffers('${safeId}')">
+                            <i class="fa-solid fa-tag"></i> En Oferta
+                        </button>
+                    </div>
                     <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: stretch;">
                         <input type="text" id="section-search-input-${safeId}" placeholder="Buscar producto por nombre, categoría, marca o ID (incluye nuevos)..." onfocus="filterSearchProducts(this, '${safeId}')" oninput="filterSearchProducts(this, '${safeId}')" style="flex: 1; min-width: 210px; padding: 9px 11px; border: 2px solid #d5d8ec; border-radius: 8px; font-size: 0.85rem; outline: none; font-family: inherit;">
                         <button type="button" onclick="openSectionProductPicker('${safeId}')" style="background: #eef0ff; color: var(--color-border); border: 2px solid var(--color-border); border-radius: 8px; padding: 8px 14px; font-size: 0.82rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;">
@@ -6970,43 +7026,75 @@
             `;
         }
 
+        window.setQuickSearchCategory = function(sectionId, category) {
+            const qf = getSectionQuickFilter(sectionId);
+            qf.category = category;
+            const bar = document.getElementById(`section-quick-filters-${sectionId}`);
+            if (bar) {
+                bar.querySelectorAll(".filter-chip[data-cat]").forEach(btn => {
+                    btn.classList.toggle("active", btn.dataset.cat === category);
+                });
+            }
+            const inp = document.getElementById(`section-search-input-${sectionId}`);
+            if (inp) filterSearchProducts(inp, sectionId);
+        };
+
+        window.toggleQuickSearchOffers = function(sectionId) {
+            const qf = getSectionQuickFilter(sectionId);
+            qf.onlyOffers = !qf.onlyOffers;
+            const bar = document.getElementById(`section-quick-filters-${sectionId}`);
+            const offerBtn = bar?.querySelector(".filter-chip[data-offer-chip]");
+            if (offerBtn) offerBtn.classList.toggle("active", qf.onlyOffers);
+            const inp = document.getElementById(`section-search-input-${sectionId}`);
+            if (inp) filterSearchProducts(inp, sectionId);
+        };
+
         window.filterSearchProducts = function(input, sectionId) {
-            const rawQuery = input.value || "";
+            const rawQuery = input?.value || "";
             const query = normalizeSearchText(rawQuery);
             const dropdown = document.getElementById(`search-results-${sectionId}`);
             if (!dropdown) return;
 
+            const qf = getSectionQuickFilter(sectionId);
             const section = allSections.find(s => s.id === sectionId);
             const existingIds = new Set(Array.isArray(section?.product_ids) ? section.product_ids : []);
             const sourceList = allProductsRecentOrder.length > 0 ? allProductsRecentOrder : allProducts;
 
-            let matches;
-            if (!query) {
-                // Al enfocar sin texto, mostrar primero los 25 productos más recientes (subidos desde el panel primero)
-                matches = sourceList.slice(0, 25);
-            } else {
-                const terms = query.split(/\s+/).filter(Boolean);
-                matches = sourceList.filter(p => {
+            let matches = sourceList.filter(p => {
+                if (qf.category !== "ALL" && p.category !== qf.category) return false;
+                if (qf.onlyOffers && productHasAnyOffer(p) <= 0) return false;
+                if (query) {
+                    const terms = query.split(/\s+/).filter(Boolean);
                     const hay = getProductSearchHaystack(p);
-                    return terms.every(t => hay.includes(t));
-                });
-            }
+                    if (!terms.every(t => hay.includes(t))) return false;
+                }
+                return true;
+            });
 
+            const hasActiveFilters = qf.category !== "ALL" || qf.onlyOffers || !!query;
             const totalMatches = matches.length;
-            const visibleMatches = matches.slice(0, 60);
+            const visibleMatches = hasActiveFilters ? matches.slice(0, 80) : matches.slice(0, 25);
             const safeSecId = escapeAttr(sectionId);
 
             if (visibleMatches.length === 0) {
                 dropdown.innerHTML = `
                     <div style="padding:12px; font-size:0.82rem; color:#888; text-align:center;">
-                        No se encontraron productos para "${escapeAttr(rawQuery)}".
+                        No se encontraron productos con los filtros actuales${rawQuery ? ` para "${escapeAttr(rawQuery)}"` : ""}.
                         <button type="button" onclick="document.getElementById('search-results-${safeSecId}').style.display='none'" style="margin-left:8px; border:none; background:#eee; padding:3px 8px; border-radius:5px; cursor:pointer; font-size:0.75rem;">Cerrar</button>
                     </div>
                 `;
             } else {
+                const filterTags = [];
+                if (qf.category !== "ALL") filterTags.push(qf.category);
+                if (qf.onlyOffers) filterTags.push("En Oferta");
+                const filterSummary = filterTags.length > 0 ? ` (${filterTags.join(" · ")})` : "";
+                const headerLabel = !hasActiveFilters
+                    ? "Productos más recientes primero"
+                    : `Mostrando ${visibleMatches.length} de ${totalMatches} resultado(s)${filterSummary}`;
+
                 const headerBar = `
                     <div style="display:flex; justify-content:space-between; align-items:center; padding:6px 10px; background:#f4f5ff; border-bottom:1px solid #dfe2ff; font-size:0.74rem; font-weight:700; color:var(--color-border); position:sticky; top:0; z-index:2;">
-                        <span>${!query ? "Productos más recientes primero" : `Mostrando ${visibleMatches.length} de ${totalMatches} resultado(s)`}</span>
+                        <span>${escapeAttr(headerLabel)}</span>
                         <button type="button" onclick="document.getElementById('search-results-${safeSecId}').style.display='none'" style="border:none; background:transparent; color:#666; cursor:pointer; font-weight:700; font-size:0.85rem;">✕</button>
                     </div>
                 `;
@@ -7014,6 +7102,7 @@
                 dropdown.innerHTML = headerBar + visibleMatches.map(p => {
                     const inSec = existingIds.has(p.id);
                     const isNew = isPanelUploadedProduct(p);
+                    const offerPct = productHasAnyOffer(p);
                     const meta = getProductDisplayPriceAndStock(p);
                     return `
                         <div class="search-item-row" onclick="addProductToSection('${safeSecId}', '${escapeAttr(p.id)}', true)" style="display:flex; align-items:center; gap:10px; padding:8px 10px; cursor:pointer; border-bottom:1px solid #eee; transition:background-color 0.15s; ${inSec ? "background:#f2fdf5;" : ""}">
@@ -7021,6 +7110,7 @@
                             <div style="flex:1; min-width:0;">
                                 <div style="font-size:0.84rem; font-weight:700; color:#333; display:flex; align-items:center; gap:5px; flex-wrap:wrap;">
                                     <span>${escapeAttr(p.title)}</span>
+                                    ${offerPct > 0 ? `<span class="offer-admin-badge" style="font-size:0.64rem; padding:1px 6px;"><i class="fa-solid fa-tag"></i> -${offerPct}%</span>` : ""}
                                     ${isNew ? `<span style="background:#e8ecff; color:var(--color-border); font-size:0.65rem; padding:1px 5px; border-radius:4px; font-weight:800;">NUEVO</span>` : ""}
                                 </div>
                                 <div style="font-size:0.71rem; color:#777;">${escapeAttr(p.category || "")}${p.subcategory ? ` › ${escapeAttr(p.subcategory)}` : ""} · ${meta.priceText} · ${meta.stockText}</div>
@@ -7107,9 +7197,11 @@
             const section = allSections.find(s => s.id === sectionId);
             if (!section) return;
 
+            const qf = getSectionQuickFilter(sectionId);
             pickerContext.sectionId = sectionId;
             pickerContext.query = "";
-            pickerContext.category = "ALL";
+            pickerContext.category = qf.category || "ALL";
+            pickerContext.onlyOffers = !!qf.onlyOffers;
             pickerContext.sort = "recent";
 
             const titleEl = document.getElementById("picker-modal-section-title");
@@ -7121,9 +7213,11 @@
             const posEl = document.getElementById("picker-insert-pos");
             if (posEl) posEl.value = pickerContext.insertPos;
 
-            document.querySelectorAll("#picker-category-chips .filter-chip").forEach(c => {
-                c.classList.toggle("active", c.dataset.category === "ALL");
+            document.querySelectorAll("#picker-category-chips .filter-chip[data-category]").forEach(c => {
+                c.classList.toggle("active", c.dataset.category === pickerContext.category);
             });
+            const offerChip = document.getElementById("picker-offer-chip");
+            if (offerChip) offerChip.classList.toggle("active", pickerContext.onlyOffers);
 
             document.getElementById("section-product-picker-modal").style.display = "flex";
             renderSectionProductPickerList();
@@ -7142,8 +7236,15 @@
 
         window.setPickerCategory = function(cat, btnEl) {
             pickerContext.category = cat;
-            document.querySelectorAll("#picker-category-chips .filter-chip").forEach(c => c.classList.remove("active"));
+            document.querySelectorAll("#picker-category-chips .filter-chip[data-category]").forEach(c => c.classList.remove("active"));
             if (btnEl) btnEl.classList.add("active");
+            renderSectionProductPickerList();
+        };
+
+        window.togglePickerOffersOnly = function() {
+            pickerContext.onlyOffers = !pickerContext.onlyOffers;
+            const offerChip = document.getElementById("picker-offer-chip");
+            if (offerChip) offerChip.classList.toggle("active", pickerContext.onlyOffers);
             renderSectionProductPickerList();
         };
 
@@ -7189,10 +7290,16 @@
                 baseList = baseList.filter(isPanelUploadedProduct);
             } else if (pickerContext.sort === "in_stock") {
                 baseList = baseList.filter(p => !getProductDisplayPriceAndStock(p).isAgotado);
+            } else if (pickerContext.sort === "offers_first") {
+                baseList.sort((a, b) => productHasAnyOffer(b) - productHasAnyOffer(a));
             }
 
             if (pickerContext.category !== "ALL") {
                 baseList = baseList.filter(p => p.category === pickerContext.category);
+            }
+
+            if (pickerContext.onlyOffers) {
+                baseList = baseList.filter(p => productHasAnyOffer(p) > 0);
             }
 
             const q = normalizeSearchText(pickerContext.query);
@@ -7216,6 +7323,7 @@
             listEl.innerHTML = baseList.map(p => {
                 const inSec = existingIds.has(p.id);
                 const isNew = isPanelUploadedProduct(p);
+                const offerPct = productHasAnyOffer(p);
                 const meta = getProductDisplayPriceAndStock(p);
                 return `
                     <div class="picker-item-row ${inSec ? "already-in" : ""}">
@@ -7223,6 +7331,7 @@
                         <div style="flex:1; min-width:0;">
                             <div style="font-size:0.86rem; font-weight:700; color:#222; display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
                                 <span>${escapeAttr(p.title)}</span>
+                                ${offerPct > 0 ? `<span class="offer-admin-badge" style="font-size:0.65rem; padding:1px 6px;"><i class="fa-solid fa-tag"></i> OFERTA -${offerPct}%</span>` : ""}
                                 ${isNew ? `<span style="background:#e8ecff; color:var(--color-border); font-size:0.65rem; padding:1px 6px; border-radius:4px; font-weight:800;">NUEVO</span>` : ""}
                             </div>
                             <div style="font-size:0.73rem; color:#666; margin-top:2px;">
@@ -7639,12 +7748,15 @@
             <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 12px;">
                 <input type="text" id="picker-search-input" oninput="onPickerFilterChange()" placeholder="Buscar por nombre, categoría, marca, variante o ID..." style="width: 100%; padding: 10px 12px; border: 2px solid #d5d8ec; border-radius: 9px; font-size: 0.88rem; outline: none; font-family: inherit;">
 
-                <div class="filters-row" id="picker-category-chips" style="margin: 0;">
+                <div class="filters-row" id="picker-category-chips" style="margin: 0; flex-wrap: wrap;">
                     <div class="filter-chip active" data-category="ALL" onclick="setPickerCategory('ALL', this)">Todos</div>
                     <div class="filter-chip" data-category="Bisuteria" onclick="setPickerCategory('Bisuteria', this)">Bisutería</div>
                     <div class="filter-chip" data-category="PlataEsterlina" onclick="setPickerCategory('PlataEsterlina', this)">Plata Esterlina</div>
                     <div class="filter-chip" data-category="Maquillaje" onclick="setPickerCategory('Maquillaje', this)">Maquillaje</div>
                     <div class="filter-chip" data-category="Accesorios" onclick="setPickerCategory('Accesorios', this)">Accesorios</div>
+                    <div class="filter-chip offer-chip" id="picker-offer-chip" onclick="togglePickerOffersOnly()">
+                        <i class="fa-solid fa-tag"></i> Solo en Oferta
+                    </div>
                 </div>
 
                 <div class="form-row" style="gap: 8px;">
@@ -7652,6 +7764,7 @@
                         <label style="font-size: 0.75rem;">Ordenar / Filtrar</label>
                         <select id="picker-sort-select" onchange="onPickerFilterChange()" style="padding: 7px 9px; border-radius: 8px; border: 2px solid #ddd; font-size: 0.82rem; font-family: inherit;">
                             <option value="recent">Más recientes primero (Recomendado)</option>
+                            <option value="offers_first">En oferta primero</option>
                             <option value="panel_only">Solo productos nuevos (subidos del panel)</option>
                             <option value="alpha">Orden alfabético (A - Z)</option>
                             <option value="in_stock">Solo con stock disponible</option>
