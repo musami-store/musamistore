@@ -2180,12 +2180,15 @@
                     <input type="text" id="search-input" placeholder="Buscar por nombre o ID...">
                 </div>
                 
-                <div class="filters-row" id="categories-chips">
+                <div class="filters-row" id="categories-chips" style="flex-wrap: wrap;">
                     <div class="filter-chip active" data-category="ALL">Todos</div>
                     <div class="filter-chip" data-category="Bisuteria">Bisutería</div>
                     <div class="filter-chip" data-category="PlataEsterlina">Plata Esterlina</div>
                     <div class="filter-chip" data-category="Maquillaje">Maquillaje</div>
                     <div class="filter-chip" data-category="Accesorios">Accesorios</div>
+                    <div class="filter-chip offer-chip" id="catalog-offer-chip" onclick="toggleCatalogOffersFilter()">
+                        <i class="fa-solid fa-tag"></i> En Oferta <span id="catalog-offer-count"></span>
+                    </div>
                 </div>
 
                 <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; border-top: 1px solid #eef0f8; padding-top: 8px;">
@@ -2349,6 +2352,7 @@
         let allSections = [];
         let activeCategory = "ALL";
         let activeSubcategory = "ALL";
+        let activeCatalogOnlyOffers = false;
         let searchQuery = "";
 
         // Estado de Borradores y Cambios sin guardar
@@ -3296,20 +3300,32 @@
             `;
         }
 
+        window.toggleCatalogOffersFilter = function() {
+            activeCatalogOnlyOffers = !activeCatalogOnlyOffers;
+            const chip = document.getElementById("catalog-offer-chip");
+            if (chip) chip.classList.toggle("active", activeCatalogOnlyOffers);
+            applyFilters();
+        };
+
         // Filtrar y Renderizar Catálogo
         function applyFilters() {
             const q = normalizeSearchText(searchQuery);
             const activeSubNorm = normalizeSearchText(activeSubcategory);
+            const totalOffers = allProducts.filter(p => productHasAnyOffer(p) > 0).length;
+            const offerCountEl = document.getElementById("catalog-offer-count");
+            if (offerCountEl) offerCountEl.textContent = totalOffers > 0 ? `(${totalOffers})` : "";
+
             filteredProducts = allProducts.filter(p => {
                 const matchesCategory = (activeCategory === "ALL" || p.category === activeCategory);
                 const matchesSubcategory = (activeSubcategory === "ALL" || normalizeSearchText(p.subcategory || "") === activeSubNorm);
+                const matchesOffer = (!activeCatalogOnlyOffers || productHasAnyOffer(p) > 0);
                 const matchesSearch = !q || 
                     normalizeSearchText(p.title).includes(q) || 
                     normalizeSearchText(p.id).includes(q) ||
                     (p.subcategory && normalizeSearchText(p.subcategory).includes(q)) ||
                     (p.brand && normalizeSearchText(p.brand).includes(q));
                 
-                return matchesCategory && matchesSubcategory && matchesSearch;
+                return matchesCategory && matchesSubcategory && matchesOffer && matchesSearch;
             });
             if (catalogFilterCount) {
                 catalogFilterCount.textContent = `${filteredProducts.length} de ${allProducts.length}`;
@@ -7068,6 +7084,8 @@
                 { id: "Accesorios", label: "Accesorios" }
             ];
 
+            const totalOffersCount = allProducts.filter(p => productHasAnyOffer(p) > 0).length;
+
             return `
                 <div class="search-product-wrapper" style="position:relative; margin-top: 6px;">
                     <div class="section-quick-filters" id="section-quick-filters-${safeId}">
@@ -7076,7 +7094,7 @@
                             <button type="button" class="filter-chip ${qf.category === c.id ? "active" : ""}" data-cat="${c.id}" onclick="setQuickSearchCategory('${safeId}', '${c.id}')">${c.label}</button>
                         `).join("")}
                         <button type="button" class="filter-chip offer-chip ${qf.onlyOffers ? "active" : ""}" data-offer-chip="1" onclick="toggleQuickSearchOffers('${safeId}')">
-                            <i class="fa-solid fa-tag"></i> En Oferta
+                            <i class="fa-solid fa-tag"></i> En Oferta${totalOffersCount > 0 ? ` (${totalOffersCount})` : ""}
                         </button>
                     </div>
                     <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: stretch;">
@@ -7354,6 +7372,9 @@
                 baseList = baseList.filter(isPanelUploadedProduct);
             } else if (pickerContext.sort === "in_stock") {
                 baseList = baseList.filter(p => !getProductDisplayPriceAndStock(p).isAgotado);
+            } else if (pickerContext.sort === "offers_only") {
+                baseList = baseList.filter(p => productHasAnyOffer(p) > 0);
+                baseList.sort((a, b) => productHasAnyOffer(b) - productHasAnyOffer(a));
             } else if (pickerContext.sort === "offers_first") {
                 baseList.sort((a, b) => productHasAnyOffer(b) - productHasAnyOffer(a));
             }
@@ -7361,6 +7382,10 @@
             if (pickerContext.category !== "ALL") {
                 baseList = baseList.filter(p => p.category === pickerContext.category);
             }
+
+            const totalOffersAll = allProducts.filter(p => productHasAnyOffer(p) > 0).length;
+            const pickerOfferCountEl = document.getElementById("picker-offer-count");
+            if (pickerOfferCountEl) pickerOfferCountEl.textContent = totalOffersAll > 0 ? `(${totalOffersAll})` : "";
 
             if (pickerContext.onlyOffers) {
                 baseList = baseList.filter(p => productHasAnyOffer(p) > 0);
@@ -7649,10 +7674,10 @@
         });
 
         categoriesChips.addEventListener("click", (e) => {
-            const chip = e.target.closest(".filter-chip");
+            const chip = e.target.closest(".filter-chip[data-category]");
             if (!chip) return;
 
-            categoriesChips.querySelectorAll(".filter-chip").forEach(c => c.classList.remove("active"));
+            categoriesChips.querySelectorAll(".filter-chip[data-category]").forEach(c => c.classList.remove("active"));
             chip.classList.add("active");
 
             activeCategory = chip.dataset.category;
@@ -7831,7 +7856,7 @@
                     <div class="filter-chip" data-category="Maquillaje" onclick="setPickerCategory('Maquillaje', this)">Maquillaje</div>
                     <div class="filter-chip" data-category="Accesorios" onclick="setPickerCategory('Accesorios', this)">Accesorios</div>
                     <div class="filter-chip offer-chip" id="picker-offer-chip" onclick="togglePickerOffersOnly()">
-                        <i class="fa-solid fa-tag"></i> Solo en Oferta
+                        <i class="fa-solid fa-tag"></i> Solo en Oferta <span id="picker-offer-count"></span>
                     </div>
                 </div>
 
@@ -7840,6 +7865,7 @@
                         <label style="font-size: 0.75rem;">Ordenar / Filtrar</label>
                         <select id="picker-sort-select" onchange="onPickerFilterChange()" style="padding: 7px 9px; border-radius: 8px; border: 2px solid #ddd; font-size: 0.82rem; font-family: inherit;">
                             <option value="recent">Más recientes primero (Recomendado)</option>
+                            <option value="offers_only">Solo productos en oferta</option>
                             <option value="offers_first">En oferta primero</option>
                             <option value="panel_only">Solo productos nuevos (subidos del panel)</option>
                             <option value="alpha">Orden alfabético (A - Z)</option>
